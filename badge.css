@@ -1,0 +1,14 @@
+.lanyard{position:absolute;inset:0;z-index:4;overflow:clip;pointer-events:none;isolation:isolate}
+.lanyard .id-card{position:absolute;left:0;top:0;transform-origin:0 0;pointer-events:auto;touch-action:none;user-select:none;outline-offset:5px;border-radius:8.36% / 6.89%;box-shadow:var(--badge-shadow)}
+.lanyard .id-card img{display:block;width:100%;height:100%;pointer-events:none}
+.lanyard .id-card img[hidden]{display:none}
+.lanyard .id-card:focus-visible{outline:3px solid var(--blue)}
+.lanyard-canvas,.lanyard-flat{position:absolute;inset:0;width:100%;height:100%;pointer-events:none}
+.lanyard[data-renderer="webgl"] .id-card img{opacity:0}
+.lanyard[data-renderer="webgl"] .lanyard-flat{display:none}
+.lanyard-flat i{position:absolute;transform-origin:50% 0;background:var(--lanyard-rear)}
+.lanyard-flat i+i{background:var(--lanyard-front)}
+.lanyard-flat b{position:absolute;z-index:1;width:.25em;height:.19em;transform:translate(-50%,-96%);border-radius:.035em;background:var(--lanyard-metal)}
+.lanyard-flat b::after{content:"";position:absolute;left:50%;top:89%;width:.078em;height:.185em;transform:translateX(-50%);border:.025em solid var(--lanyard-ring);border-radius:.065em;box-shadow:var(--lanyard-ring-shadow)}
+@media(max-width:760px){.lanyard{top:var(--tape-top,390px)}}
+@media(max-height:540px) and (orientation:landscape){.lanyard{top:0}}

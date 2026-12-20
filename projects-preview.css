@@ -1,0 +1,62 @@
+/* Shared artwork scrubbing and expansion for both project grids. */
+.preview-art,.preview-art>* {position:absolute;inset:0}
+.preview-art {overflow:hidden;isolation:isolate}
+/* Scrub by cutting between loaded frames. Even the cover must be hidden
+   behind a transparent export, including during fast reversals. */
+.preview-art>* {opacity:0;transition:transform .32s cubic-bezier(.24,.68,.23,1)}
+.preview-art>.is-current {opacity:1}
+.preview-series {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));grid-template-rows:100%}
+/* 横移_04 is a 994px-wide artboard with just 798px of painted content,
+   flush left. Keep the transparent right gutter outside the viewport. */
+.preview-art img.preview-luck {width:126%;max-width:none;object-position:50% 38%}
+.preview-art img.preview-portrait {object-position:50% 0;transform-origin:top}
+.preview-art img.preview-poster {width:108%;max-width:none;left:-4%;object-position:50% 35%}
+.preview-art img.preview-title {object-position:50% 17%}
+.preview-art img.preview-mascot {object-position:50% 12%}
+.preview-series img {object-position:top;object-fit:contain}
+.deck-card.is-browsing .preview-art>* {transform:scale(1.035)}
+@media(max-width:760px) {
+  #projects .deck-card:active .preview-art {opacity:.8}
+}
+
+/* The old image and the real destination share an animated rectangle.
+   Let the rest of the grid move away, with the fixed navigation above it. */
+:root.preview-opening #topbar {view-transition-name:preview-nav}
+:root.preview-opening::view-transition {pointer-events:none}
+:root.preview-opening::view-transition-group(preview-nav) {z-index:4;animation:none}
+:root.preview-opening::view-transition-old(preview-nav) {display:none}
+:root.preview-opening::view-transition-new(preview-nav) {animation:none}
+:root.preview-opening::view-transition-group(preview-cover) {
+  z-index:3;
+  animation-duration:.54s;
+  animation-timing-function:cubic-bezier(.24,.68,.23,1);
+}
+:root.preview-opening::view-transition-image-pair(preview-cover) {
+  overflow:clip;
+  animation:preview-round .54s cubic-bezier(.24,.68,.23,1) both;
+}
+:root.preview-opening::view-transition-old(preview-cover),
+:root.preview-opening::view-transition-new(preview-cover) {
+  width:100%;height:100%;object-fit:cover;
+  mix-blend-mode:normal;
+}
+/* Keep the portraits in view as a 3:2 card becomes a wide project banner.
+   Reveal the full-resolution destination during the expansion. */
+:root.preview-opening::view-transition-old(preview-cover) {
+  object-position:50% 16%;
+  animation:preview-out .24s .22s both;
+}
+:root.preview-opening::view-transition-new(preview-cover) {animation:preview-in .28s .13s both}
+:root.preview-opening::view-transition-group(.preview-sibling) {z-index:2;animation:none}
+:root.preview-opening::view-transition-old(.preview-before) {animation:preview-left .29s both}
+:root.preview-opening::view-transition-old(.preview-after) {animation:preview-right .29s both}
+:root.preview-opening::view-transition-old(root) {animation:preview-out .2s both}
+:root.preview-opening::view-transition-new(root) {animation:preview-in .28s .22s both}
+@keyframes preview-left {to{opacity:0;transform:translateX(-25%)}}
+@keyframes preview-right {to{opacity:0;transform:translateX(25%)}}
+@keyframes preview-out {to{opacity:0}}
+@keyframes preview-in {from{opacity:0}}
+@keyframes preview-round {from{border-radius:var(--media-radius)}to{border-radius:0}}
+@media(prefers-reduced-motion:reduce) {
+  .deck-card.is-browsing .preview-art>* {transform:none}
+}

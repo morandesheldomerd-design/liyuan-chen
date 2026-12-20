@@ -1,0 +1,204 @@
+(() => {
+  'use strict';
+  const {src, movie, reduced} = CLY;
+  const hero = document.querySelector('.hero');
+  const content = hero.querySelector('.hero-content');
+  const opening = hero.querySelector('.opening');
+  const video = opening.querySelector('video');
+  const host = hero.querySelector('.lanyard');
+  const tools = hero.querySelector('.opening-tools');
+  const playButton = tools.querySelector('.play-opening');
+  const dropButton = tools.querySelector('.show-badge');
+  const peek = hero.querySelector('.peek');
+  const actions = content.querySelector('.hero-actions');
+  window.CLYAssets['wechat-card'] = [888,1131,'wechat-card','jpg',[888]];
+  for (const el of document.querySelectorAll('[data-art]')) el.src = src('01_首页_' + el.dataset.art);
+
+  function measure() {
+    if (hero.offsetWidth) {
+      const top = Math.ceil(actions.getBoundingClientRect().bottom - hero.getBoundingClientRect().top);
+      hero.style.setProperty('--tape-top', top + 10 + 'px');
+    }
+  }
+  new ResizeObserver(measure).observe(content.querySelector('.intro'));
+  addEventListener('resize', measure);
+  document.fonts.ready.then(measure);
+  measure();
+
+  let scene = 'off', badge, attempt = 0, underlay, visible = false, visited = false;
+  function setScene(next) {
+    scene = hero.dataset.scene = next;
+    const intro = ['playing','blocked','failed'].includes(next);
+    hero.classList.toggle('play-intro', intro);
+    hero.classList.toggle('reveal', next === 'reveal');
+    peek.hidden = next !== 'card' && next !== 'reveal';
+    tools.hidden = !intro || next === 'playing';
+    tools.querySelector('[role=status]').hidden = next !== 'failed';
+    playButton.textContent = next === 'failed' ? '重试' : '播放开场';
+
+    if (next !== 'reveal') {
+      underlay?.remove();
+      underlay = null;
+    }
+  }
+
+  function stopPlayback() {
+    ++attempt;
+    video.pause();
+  }
+  function play() {
+    const id = ++attempt;
+    setScene('playing');
+    video.muted = true;
+    // The homepage cut starts 62 frames into the film. Keep the cinema master intact.
+    if (!video.hasAttribute('src')) video.src = movie('home-opening');
+    else if (video.error) video.load();
+    if (document.hidden) return;
+    video.play().catch(error => {
+      if (id !== attempt || scene !== 'playing') return;
+      setScene(error.name === 'NotAllowedError' ? 'blocked' : 'failed');
+    });
+  }
+  function startIntro() {
+    badge?.hide();
+    stopPlayback();
+    if (!video.poster) video.poster = 'assets/home-opening.webp';
+    if (video.readyState) video.currentTime = 0;
+    if (reduced()) setScene('blocked');
+    else play();
+  }
+  function getBadge() {
+    return badge ??= window.createBadge(host, [
+      src('01_首页_工牌_01_正面'), 'assets/badge-back.png', src('01_首页_工牌_03_挂绳')
+    ]);
+  }
+  // Decode the two faces and prepare the local 3D scene before the first drop.
+  video.addEventListener('playing', () => {
+    const prepare = () => { if (scene === 'playing' && !document.hidden) getBadge(); };
+    if (window.requestIdleCallback) requestIdleCallback(prepare, {timeout: 1500});
+    else requestAnimationFrame(prepare);
+  }, {once: true});
+  function enterCard(animate) {
+    stopPlayback();
+    if (!animate || reduced()) {
+      setScene('card');
+      if (visible && !document.hidden && host.hidden) getBadge().show(false);
+      return;
+    }
+    // Keep the text fixed and reveal its dark version with the expanding white surface.
+    underlay = content.cloneNode(true);
+    underlay.inert = true;
+    opening.append(underlay);
+    setScene('reveal');
+    getBadge().show(true);
+  }
+  function finishReveal(event) {
+    if (event.animationName !== 'spread' || scene !== 'reveal') return;
+    setScene('card');
+    syncVisibility();
+  }
+  content.addEventListener('animationend', finishReveal);
+  content.addEventListener('animationcancel', finishReveal);
+  video.addEventListener('ended', () => {
+    if (scene === 'playing' && video.ended) enterCard(true);
+  });
+  video.addEventListener('error', () => {
+    if (scene === 'playing') setScene('failed');
+  });
+  playButton.onclick = play;
+  dropButton.onclick = event => {
+    enterCard(true);
+    if (!event.detail) host.querySelector('.id-card')?.focus({preventScroll: true});
+  };
+
+  function syncVisibility() {
+    if (scene === 'off') return;
+    if (!visible || document.hidden) {
+      if (scene === 'playing') {
+        stopPlayback();
+        if (!visible && !document.hidden && scrollY>0) setScene('card');
+      }
+      badge?.hide();
+    } else if (scene === 'playing' && video.paused && !video.ended) {
+      play();
+    } else if (scene === 'card' && host.hidden) {
+      getBadge().show(false);
+    }
+  }
+  new IntersectionObserver(([entry]) => {
+    visible = entry.isIntersecting;
+    syncVisibility();
+  }).observe(hero);
+  document.addEventListener('visibilitychange', syncVisibility);
+  matchMedia('(prefers-reduced-motion: reduce)').addEventListener('change', e => {
+    if (e.matches && scene === 'playing') {
+      stopPlayback();
+      setScene('blocked');
+    }
+  });
+  // The video and badge share one viewport. Consume only the gesture that
+  // changes the opening scene. Once on the badge, downward scroll is native.
+  const home = document.getElementById('home');
+  const topbar = document.getElementById('topbar');
+  const atTop = () => scene !== 'off' && !home.inert && scrollY <= 1;
+  const isIntro = () => hero.classList.contains('play-intro');
+  function switchOpening(direction) {
+    if (direction > 0 && isIntro()) enterCard(true);
+    else if (direction < 0 && !isIntro()) startIntro();
+  }
+  // The same wheel gesture detector drives the opening and the four tracks.
+  const canSwitch = direction => atTop() && (direction > 0 ? isIntro() : !isIntro());
+  let finger;
+  function onTouchStart(event) {
+    finger = null;
+    if (!atTop() || event.touches.length !== 1 || event.target.closest('.id-card,[data-inner-scroll]')) return;
+    const point = event.touches[0];
+    finger = {x:point.clientX, y:point.clientY, consumed:false};
+  }
+  function onTouchMove(event) {
+    if (!finger || event.defaultPrevented || !event.cancelable) return;
+    if (event.touches.length !== 1 || !atTop()) { finger = null; return; }
+    if (finger.consumed) { event.preventDefault(); return; }
+    const point = event.touches[0], dy = finger.y - point.clientY;
+    if (!dy || Math.abs(point.clientX - finger.x) > Math.abs(dy)) return;
+    if (dy > 0 && scene === 'card' || dy < 0 && isIntro()) { finger = null; return; }
+    event.preventDefault();
+    if (Math.abs(dy) < 8) return;
+    finger.consumed = true;
+    switchOpening(Math.sign(dy));
+  }
+  const endTouch = () => { finger = null; };
+  for (const area of [home,topbar]) {
+    area.addEventListener('touchstart',onTouchStart,{passive:true});
+    area.addEventListener('touchmove',onTouchMove,{passive:false});
+    area.addEventListener('touchend',endTouch,{passive:true});
+    area.addEventListener('touchcancel',endTouch,{passive:true});
+  }
+  addEventListener('keydown', event => {
+    if (!atTop() || event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey ||
+        event.target.closest('input,textarea,select,[contenteditable],[data-inner-scroll]')) return;
+    if (event.key === ' ' && event.target.closest('button,[role=button]')) return;
+    const direction = {PageUp:-1,ArrowUp:-1,PageDown:1,ArrowDown:1,' ':event.shiftKey?-1:1}[event.key];
+    if (!direction) return;
+    if (!event.repeat && (direction > 0 && scene === 'card' || direction < 0 && isIntro())) return;
+    event.preventDefault();
+    if (!event.repeat) switchOpening(direction);
+  });
+
+  document.addEventListener('routechange', ({detail: {route, saved}}) => {
+    finger = null;
+    if (document.body.dataset.page !== 'home') {
+      stopPlayback();
+      badge?.hide();
+      setScene('off');
+      return;
+    }
+    measure();
+    const firstVisit = !visited && route === 'home' && !saved;
+    visited = true;
+    const leftDuringVideo = saved?.y <= 1 && ['playing','blocked','failed'].includes(saved.scene);
+    if (firstVisit || leftDuringVideo) startIntro();
+    else enterCard(false);
+  });
+  CLY.home = {canSwitch, switchOpening, get scene(){return scene;}};
+})();
