@@ -150,7 +150,7 @@
     if (badgeLoading) return;
     badgeLoading = true;
     const script = document.createElement('script');
-    script.src = 'badge.js?v=long-14';
+    script.src = 'badge.js?v=long-14.1';
     script.fetchPriority = animate ? 'high' : 'low';
     script.onload = () => {
       badgeLoading = false;
