@@ -161,6 +161,16 @@ main:focus,section[tabindex="-1"]:focus{outline:none}
 .qr-row{display:flex;justify-content:flex-end;align-items:center;gap:calc(56 * var(--u));margin-right:5vw}
 .qr-row svg{width:11.2vw;margin-right:calc(16.45 * var(--u));overflow:visible}
 .qr-row :is(a,button){width:calc(328 * var(--u))}
+/* Keep both codes still while the light around their edges pulses. */
+.qr-row a>img,.qr-row picture{border-radius:10%}
+@keyframes qr-breathe{
+  0%,100%{box-shadow:0 0 0 0 #191a1d00,0 2px 6px #191a1d0a}
+  50%{box-shadow:0 0 0 clamp(4px,.48vw,9px) #191a1d0e,0 6px clamp(14px,1.6vw,30px) #191a1d26}
+}
+@media(prefers-reduced-motion:no-preference){
+  .qr-row a>img,.qr-row picture{animation:qr-breathe 3.6s ease-in-out infinite}
+  .qr-row :is(a,button):is(:hover,:focus-visible,:active)>:is(img,picture){animation-play-state:paused}
+}
 /* Frame the 600px code around (444,612) on the 888 × 1131 card.
    Only the thumbnail uses the dark palette. The dialog shows the original. */
 .qr-row picture{display:block;position:relative;overflow:hidden;aspect-ratio:656/659;background:#282828}
@@ -241,7 +251,7 @@ main:focus,section[tabindex="-1"]:focus{outline:none}
   .projects-wrap h2{gap:10px;font-size:28px}
   .projects-wrap>p{margin:10px 0 0 0;font-size:15px}
   #contact{height:68svh;min-height:370px;gap:12vw}
-  .qr-row{gap:5vw}
+  .qr-row{gap:5vw;margin-top:5vw}
   .qr-row :is(a,button){width:32vw;text-align:center;font-size:15px}
   .qr-row svg{width:13vw;margin-right:2.95vw}
   .qr-row span{display:block;margin-top:10px}
