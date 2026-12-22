@@ -61,6 +61,8 @@
   }
 
   function stopPlayback() {
+    cancelRecovery();
+    preparing = false;
     ++attempt;
     video.pause();
     // A skipped opening must not compete with the next project or movie.
@@ -72,16 +74,21 @@
       }, 520);
     }
   }
+  let compatible = !video.canPlayType('video/mp4; codecs="hvc1.1.6.L120.B0"');
+  let preparing = false;
   function play() {
+    if (preparing) return;
     const id = ++attempt;
     setScene('playing');
     video.muted = true;
     // The homepage cut starts 62 frames into the film. Keep the cinema master intact.
     if (!video.hasAttribute('src')) {
-      video.src = movie('home-opening');
+      video.src = compatible ? movie('home-opening') + '?v=19' : 'assets/hevc/home-opening.mp4';
       if (!document.hidden && CLY.bufferPreview(video, () => {
-        if (id === attempt && scene === 'playing' && visible && !document.hidden) play();
-      })) return;
+        if (id !== attempt) return;
+        preparing = false;
+        if (scene === 'playing' && visible && !document.hidden) play();
+      })) { preparing = true; return; }
     } else if (video.error) video.load();
     if (document.hidden) return;
     video.play().catch(error => {
@@ -89,6 +96,38 @@
       setScene(error.name === 'NotAllowedError' ? 'blocked' : 'failed');
     });
   }
+  // The browser may initially suspend preloading after just half a second.
+  // If actual playback runs dry, let it build a reserve before resuming.
+  let cancelRecovery = () => {};
+  video.addEventListener('waiting', () => {
+    if (preparing || video.paused || video.currentTime < .05 || video.seeking ||
+        scene !== 'playing' || document.hidden || !visible || !Number.isFinite(video.duration)) return;
+    const id = attempt;
+    const left = video.duration - video.currentTime;
+    const ratio = CLY.linkSpeed() / (compatible ? 4.85 : 3.75);
+    const target = Math.min(left - .05, Math.max(1.75, left * (1 - ratio) + 1.95));
+    if (target <= .1) return;
+    preparing = true;
+    video.pause();
+    const timer = setTimeout(resume, 8500);
+    function clear() {
+      clearTimeout(timer);
+      video.removeEventListener('progress', progress);
+      video.removeEventListener('error', clear);
+      cancelRecovery = () => {};
+      preparing = false;
+    }
+    function resume() {
+      clear();
+      if (attempt === id && scene === 'playing' && visible && !document.hidden && !video.error) play();
+    }
+    function progress() {
+      if (video.buffered.length && video.buffered.end(0) >= video.currentTime + target) resume();
+    }
+    cancelRecovery = clear;
+    video.addEventListener('progress', progress);
+    video.addEventListener('error', clear);
+  });
   function startIntro() {
     badge?.hide();
     stopPlayback();
@@ -136,7 +175,7 @@
     setTimeout(() => {
       if (window.requestIdleCallback) requestIdleCallback(prepare,{timeout:1200});
       else requestAnimationFrame(prepare);
-    }, 3500);
+    }, 15500);
   }, {once: true});
   function enterCard(animate) {
     stopPlayback();
@@ -163,7 +202,13 @@
     if (scene === 'playing' && video.ended) enterCard(true);
   });
   video.addEventListener('error', () => {
-    if (scene === 'playing') setScene('failed');
+    preparing = false;
+    if (scene !== 'playing') return;
+    if (!compatible) {
+      compatible = true;
+      video.removeAttribute('src');
+      play();
+    } else setScene('failed');
   });
   playButton.onclick = play;
   dropButton.onclick = event => {

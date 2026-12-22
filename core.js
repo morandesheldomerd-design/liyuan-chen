@@ -29,7 +29,7 @@
   const movie=key=>'assets/'+key+'.mp4';
   // Count overlapping requests once, and ignore browser cache hits.
   function linkSpeed() {
-    const rows=performance.getEntriesByType('resource').filter(r=>
+    const rows=[...performance.getEntriesByType('navigation'), ...performance.getEntriesByType('resource')].filter(r=>
       r.transferSize>1000 && r.responseStart && r.responseEnd>r.responseStart &&
       r.name.startsWith(location.origin+'/') && r.responseEnd>performance.now()-20000
     ).sort((a,b)=>a.responseStart-b.responseStart);
@@ -42,12 +42,13 @@
     return bytes>90000 && ms>200 ? bytes*.008/ms : Infinity;
   }
   // On slow links, build a short buffer before autoplay. Never substitute a smaller frame.
-  const rates={'home-opening':2.6,dream:2.65,M18:3.8,zhumo:3.4,M14:3.9,M20:3.95,M23:3.0,M25:4.1,M26:2.9};
+  const rates={'home-opening':4.85,dream:2.65,M18:3.8,zhumo:3.4,M14:3.9,M20:3.95,M23:3.0,M25:4.1,M26:2.9};
   function bufferPreview(v,resume) {
     const key=v.src.split('/').pop().split('.')[0];
     const speed=linkSpeed(), rate=rates[key];
     if (!rate || speed>rate*1.18 || v.currentTime>0 || v.error) return false;
     const source=v.src;
+    const isIntro=key==='home-opening';
     let done=false;
     const events=['progress','loadeddata','canplaythrough','play','error','abort','seeking'];
     function finish(event) {
@@ -66,7 +67,7 @@
       if (v.buffered.end(0)>=goal) finish(event);
     }
     // Start promptly if the browser suspends preloading instead of filling the buffer.
-    const timeout=setTimeout(finish,Math.min(12000,Math.max(2200,9500*(rate/speed-.6))));
+    const timeout=setTimeout(finish,Math.min(isIntro ? 3400 : 10000,Math.max(2200,9500*(rate/speed-.6))));
     v.addEventListener('suspend',check,{once:true});
     for(const type of events)v.addEventListener(type,check);
     v.preload='auto';
@@ -680,7 +681,7 @@
     e.preventDefault();
     returnToDeck();
   },true);
-  window.CLY={bufferPreview,panelStart:panel=>controllers.find(c=>c.panel===panel)?.start(),returnToDeck,src,img,movie,star,go,sequence,zoom,reduced};
+  window.CLY={linkSpeed,bufferPreview,panelStart:panel=>controllers.find(c=>c.panel===panel)?.start(),returnToDeck,src,img,movie,star,go,sequence,zoom,reduced};
   addEventListener('DOMContentLoaded',()=>{
     addEndCards();
     history.replaceState({key:0},'',location.href);
