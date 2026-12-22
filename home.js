@@ -12,7 +12,24 @@
   const peek = hero.querySelector('.peek');
   const actions = content.querySelector('.hero-actions');
   window.CLYAssets['wechat-card'] = [888,1131,'wechat-card','jpg',[888]];
-  for (const el of document.querySelectorAll('[data-art]')) el.src = src('01_首页_' + el.dataset.art);
+  // Only schedule below-the-fold home images when their section approaches.
+  for (const el of document.querySelectorAll('[data-art]')) el.dataset.src = src('01_首页_' + el.dataset.art);
+  function loadImages(section) {
+    for (const image of section.querySelectorAll('img[data-src]')) {
+      image.src = image.dataset.src;
+      delete image.dataset.src;
+    }
+  }
+  const near = new IntersectionObserver((entries, observer) => {
+    for (const entry of entries) if (entry.isIntersecting) {
+      loadImages(entry.target);
+      observer.unobserve(entry.target);
+    }
+  }, {rootMargin:'650px 0px'});
+  document.addEventListener('DOMContentLoaded', () => {
+    near.observe(document.getElementById('projects'));
+    near.observe(document.getElementById('contact'));
+  });
 
   function measure() {
     if (hero.offsetWidth) {
@@ -31,6 +48,7 @@
     const intro = ['playing','blocked','failed'].includes(next);
     hero.classList.toggle('play-intro', intro);
     hero.classList.toggle('reveal', next === 'reveal');
+    if (next === 'card' || next === 'reveal') loadImages(peek);
     peek.hidden = next !== 'card' && next !== 'reveal';
     tools.hidden = !intro || next === 'playing';
     tools.querySelector('[role=status]').hidden = next !== 'failed';
@@ -45,14 +63,26 @@
   function stopPlayback() {
     ++attempt;
     video.pause();
+    // A skipped opening must not compete with the next project or movie.
+    if (!document.hidden && video.networkState === HTMLMediaElement.NETWORK_LOADING && !video.ended) {
+      setTimeout(() => {
+        if (scene === 'playing' || !video.paused || video.networkState !== HTMLMediaElement.NETWORK_LOADING) return;
+        video.removeAttribute('src');
+        video.load();
+      }, 520);
+    }
   }
   function play() {
     const id = ++attempt;
     setScene('playing');
     video.muted = true;
     // The homepage cut starts 62 frames into the film. Keep the cinema master intact.
-    if (!video.hasAttribute('src')) video.src = movie('home-opening');
-    else if (video.error) video.load();
+    if (!video.hasAttribute('src')) {
+      video.src = movie('home-opening');
+      if (!document.hidden && CLY.bufferPreview(video, () => {
+        if (id === attempt && scene === 'playing' && visible && !document.hidden) play();
+      })) return;
+    } else if (video.error) video.load();
     if (document.hidden) return;
     video.play().catch(error => {
       if (id !== attempt || scene !== 'playing') return;
@@ -67,22 +97,52 @@
     if (reduced()) setScene('blocked');
     else play();
   }
-  function getBadge() {
-    return badge ??= window.createBadge(host, [
-      src('01_首页_工牌_01_正面'), 'assets/badge-back.png', src('01_首页_工牌_03_挂绳')
-    ]);
+  // Keep the WebGL bundle off the opening video's critical request path.
+  let badgeLoading = false;
+  function getBadge(animate = false) {
+    if (badge) return badge;
+    loadImages(peek);
+    if (window.createBadge) {
+      badge = window.createBadge(host, [
+        src('01_首页_工牌_01_正面'), 'assets/badge-back.webp', src('01_首页_工牌_03_挂绳')
+      ]);
+      return badge;
+    }
+    if (badgeLoading) return;
+    badgeLoading = true;
+    const script = document.createElement('script');
+    script.src = 'badge.js?v=long-14';
+    script.fetchPriority = animate ? 'high' : 'low';
+    script.onload = () => {
+      badgeLoading = false;
+      if (!visible || document.hidden || scene === 'off') return;
+      const card = getBadge();
+      if (scene === 'card' || scene === 'reveal') card?.show(scene === 'reveal');
+    };
+    script.onerror = () => {
+      badgeLoading = false;
+      script.remove();
+      if (!host.dataset.retried && visible) {
+        host.dataset.retried = 'true';
+        setTimeout(()=>{ if (visible && !document.hidden) syncVisibility(); },1000);
+      }
+    };
+    document.head.append(script);
   }
   // Decode the two faces and prepare the local 3D scene before the first drop.
   video.addEventListener('playing', () => {
     const prepare = () => { if (scene === 'playing' && !document.hidden) getBadge(); };
-    if (window.requestIdleCallback) requestIdleCallback(prepare, {timeout: 1500});
-    else requestAnimationFrame(prepare);
+    // Let the opening build a buffer before fetching the interactive card.
+    setTimeout(() => {
+      if (window.requestIdleCallback) requestIdleCallback(prepare,{timeout:1200});
+      else requestAnimationFrame(prepare);
+    }, 3500);
   }, {once: true});
   function enterCard(animate) {
     stopPlayback();
     if (!animate || reduced()) {
       setScene('card');
-      if (visible && !document.hidden && host.hidden) getBadge().show(false);
+      if (visible && !document.hidden && host.hidden) getBadge()?.show(false);
       return;
     }
     // Keep the text fixed and reveal its dark version with the expanding white surface.
@@ -90,7 +150,7 @@
     underlay.inert = true;
     opening.append(underlay);
     setScene('reveal');
-    getBadge().show(true);
+    getBadge(true)?.show(true);
   }
   function finishReveal(event) {
     if (event.animationName !== 'spread' || scene !== 'reveal') return;
@@ -122,7 +182,7 @@
     } else if (scene === 'playing' && video.paused && !video.ended) {
       play();
     } else if (scene === 'card' && host.hidden) {
-      getBadge().show(false);
+      getBadge()?.show(false);
     }
   }
   new IntersectionObserver(([entry]) => {
@@ -193,6 +253,7 @@
       setScene('off');
       return;
     }
+    if (route === 'projects' || route === 'contact') loadImages(document.getElementById(route));
     measure();
     const firstVisit = !visited && route === 'home' && !saved;
     visited = true;

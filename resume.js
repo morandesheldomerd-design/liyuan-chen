@@ -193,10 +193,13 @@ const travel=$('.travel'),sticky=$('.sticky')
 function indexAt(px){
  return Math.max(0,points.findLastIndex((v,i)=>px+(i===last?Math.min(lead,(v-points[i-1])*.42):lead)>=v))
 }
+let lastOffset=-1
 function render(force=false){
  if(!host.offsetWidth||!points.length)return
  const px=clamp(-relativeTop(),limit)
  const k=aim==null?indexAt(px):aim
+ if(!force && step===k && lastOffset===px)return
+ lastOffset=px
  if(step!==k||force)highlight(k)
  doc.style.transform='translate3d(0,'+(-px/scale)+'px,0)'
  if(!compact){

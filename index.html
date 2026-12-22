@@ -4,7 +4,16 @@
 <meta charset="utf-8">
 <meta name="robots" content="noindex, nofollow, noarchive, noimageindex">
 <meta name="referrer" content="no-referrer">
-<link rel="preload" as="image" fetchpriority="high" href="assets/home-opening.webp">
+<script>
+  if (!location.hash || location.hash === '#home') {
+    const cover = document.createElement('link');
+    cover.rel = 'preload';
+    cover.as = 'image';
+    cover.href = 'assets/home-opening.webp';
+    cover.fetchPriority = 'high';
+    document.head.append(cover);
+  }
+</script>
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta name="theme-color" content="white">
 <meta name="description" content="陈俪媛 Liyuan Chen 的视觉设计作品集，收录运营视觉与品牌、动漫美术、AI 工作流及原创短片。">
@@ -12,7 +21,7 @@
 <link rel="preload" as="font" type="font/otf" href="flow/icons/picaro.otf" crossorigin>
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="tokens.css?v=long-12">
-<link rel="stylesheet" href="main.css?v=17.5">
+<link rel="stylesheet" href="main.css?v=18.0">
 <link rel="stylesheet" href="brand.css?v=long-15.5">
 <link rel="stylesheet" href="animeai.css?v=17.2">
 <link rel="stylesheet" href="cinema.css?v=17.2">
@@ -21,6 +30,16 @@
 <link rel="stylesheet" href="elevator.css?v=17.2">
 <link rel="stylesheet" href="badge.css?v=long-14">
 <link rel="stylesheet" href="flow.css?v=long-15.1">
+<script defer src="assets.js?v=18.0"></script>
+<script defer src="core.js?v=18.0"></script>
+<script defer src="resume.js?v=18.0"></script>
+<script defer src="home.js?v=18.0"></script>
+<script defer src="deck.js?v=18.0"></script>
+<script defer src="brand.js?v=18.0"></script>
+<script defer src="animeai.js?v=18.0"></script>
+<script defer src="flow.js?v=18.0"></script>
+<script defer src="cinema.js?v=18.0"></script>
+<script defer src="elevator.js?v=17.2"></script>
 </head>
 <body>
 <header id="topbar"></header>
@@ -40,14 +59,8 @@
 <main id="home">
   <section class="hero" aria-label="自我介绍">
     <div class="opening" aria-hidden="true">
-      <video poster="assets/home-opening.webp" muted playsinline preload="none" disablepictureinpicture></video>
-      <script>
-        if ((!location.hash || location.hash === '#home') && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
-          const openingClip = document.currentScript.previousElementSibling;
-          openingClip.preload = 'auto';
-          openingClip.src = 'assets/home-opening.mp4';
-        }
-      </script>
+      <video muted playsinline preload="none" disablepictureinpicture></video>
+
     </div>
     <div class="hero-content">
       <h1 aria-label="Liyuan Chen Visual Design Portfolio"><svg aria-hidden="true" viewBox="0 0 855 302" preserveAspectRatio="xMinYMin meet">
@@ -284,13 +297,13 @@ nav button{transition:height 300ms cubic-bezier(.22,.72,.2,1)}
   <section id="projects" aria-labelledby="projects-title">
     <div class="overview">
       <div class="project-slider" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
-        <h2 class="heading" id="projects-title"><img src="assets/projects16/mark.jpg" alt="" loading="lazy">项目入口</h2>
+        <h2 class="heading" id="projects-title"><img data-src="assets/projects16/mark.jpg" alt="" loading="lazy">项目入口</h2>
         <div class="stage"></div>
         <div class="controls"><div class="tabs" role="group" aria-label="选择展开的项目"></div></div>
         <span class="project-status" aria-live="polite"></span>
       </div>
       <section class="project-shorts" aria-labelledby="shorts-title">
-        <h2 class="heading" id="shorts-title"><img src="assets/projects16/star.jpg" alt="" loading="lazy">原创短片</h2>
+        <h2 class="heading" id="shorts-title"><img data-src="assets/projects16/star.jpg" alt="" loading="lazy">原创短片</h2>
         <div class="short-grid"></div>
       </section>
     </div>
@@ -301,7 +314,7 @@ nav button{transition:height 300ms cubic-bezier(.22,.72,.2,1)}
       <svg viewBox="0 0 120 120" aria-hidden="true"><path d="M60 4V66M60 61L4 43M60 61L116 43M60 61L26 109M60 61L94 109" stroke="black" stroke-width="23"/></svg>
       <a href="https://www.xiaohongshu.com/user/profile/5c1caaae000000000602f5c1" target="_blank" rel="noopener noreferrer" aria-label="在小红书查看陈俪媛的设计作品（新窗口打开）"><picture><img loading="lazy" decoding="async" data-art="联系_左侧二维码合成" width="656" height="656" alt="小红书二维码"></picture><span>小红书</span></a>
       <button type="button" data-zoom="wechat-card" aria-label="放大微信名片，扫码添加好友" aria-haspopup="dialog" aria-controls="lightbox">
-        <picture><img loading="lazy" decoding="async" src="assets/wechat-card-888.jpg" width="888" height="1131" alt="微信二维码"></picture>
+        <picture><img loading="lazy" decoding="async" data-src="assets/wechat-card-888.jpg" width="888" height="1131" alt="微信二维码"></picture>
         <span>微信</span>
       </button>
     </div>
@@ -319,16 +332,5 @@ nav button{transition:height 300ms cubic-bezier(.22,.72,.2,1)}
   <div><button data-minus aria-label="缩小">−</button><button id="zoom-label" aria-label="还原大小">100%</button><button data-plus aria-label="放大">+</button></div>
   <button data-close aria-label="关闭大图" autofocus>×</button>
 </dialog>
-<script src="assets.js?v=long-12"></script>
-<script src="core.js?v=17.2"></script>
-<script src="resume.js?v=5.4"></script>
-<script src="badge.js?v=long-14"></script>
-<script src="home.js?v=long-15.1"></script>
-<script src="deck.js?v=17.2"></script>
-<script src="brand.js?v=long-15"></script>
-<script src="animeai.js?v=17.2"></script>
-<script src="flow.js?v=web2-15.1"></script>
-<script src="cinema.js?v=17.2"></script>
-<script src="elevator.js?v=17.2"></script>
 </body>
 </html>

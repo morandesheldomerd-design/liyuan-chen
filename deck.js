@@ -24,10 +24,10 @@ for(const [j,[key,name,caption]] of projects.entries()){
  card.className='band '+key;card.href=key==='agent'?'#ai':'#'+key;card.draggable=false
  card.setAttribute('aria-label','进入'+name)
  card.innerHTML='<img alt="" loading="lazy" decoding="async" draggable="false"><div><h3>'+name+arrow+'</h3><p>'+caption+'</p></div>'
- card.querySelector('img').src=key==='anime'?'assets/anime-M18-hd.webp':src(key)
+ card.querySelector('img').dataset.src=key==='anime'?'assets/anime-M18-hd.webp':'assets/projects16/'+key+'.webp'
  if(key==='agent'){
   const art=new Image();art.alt='';art.className='workflow';art.draggable=false
-  art.loading='lazy';art.decoding='async';art.src='assets/projects16/workflow.png';card.lastElementChild.before(art)
+  art.loading='lazy';art.decoding='async';art.dataset.src='assets/projects16/workflow.webp';card.lastElementChild.before(art)
  }
  cards.push(card);stage.append(card)
  const dot=document.createElement('button');dot.type='button'
@@ -270,7 +270,7 @@ const grid=$('.short-grid')
 for(const [i,[slug,name]] of [['dream','梦境跳跃'],['gods','我敕封神明'],['yao','借过，有妖']].entries()){
  const a=document.createElement('a')
  a.className='film';a.href='#film/'+(i+1)
- a.innerHTML='<div class="poster"><img alt="" loading="lazy" decoding="async" src="'+src(slug)+'"></div><h3>'+play+name+'</h3>'
+ a.innerHTML='<div class="poster"><img alt="" loading="lazy" decoding="async" data-src="'+src(slug)+'"></div><h3>'+play+name+'</h3>'
  grid.append(a)
 }
 // The document router owns history. Each visit saves the actual chosen card and focus.

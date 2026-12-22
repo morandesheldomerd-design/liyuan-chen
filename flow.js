@@ -54,16 +54,24 @@
     const img = b.createImageData(1920,832);
     const white = [251,251,252], light = [175,206,255], blue = [39,57,226];
     const curve = Array.from({length:1920},(_,x)=>.39*exp(1.8*((x-960)/960)));
+    const colors = new Float32Array(8193 * 3);
+    for (let i=0;i<=8192;i++) {
+      const h=i/4096-1;
+      const a=1/(1+Math.exp(-13*(h-.635))), q=exp((h-.53)*3.1);
+      for (let k=0;k<3;k++) {
+        const l=white[k]+(light[k]-white[k])*q;
+        colors[i*3+k]=l+(blue[k]-l)*a;
+      }
+    }
     for (let y=0;y<832;y++) {
       const v=y/832;
       for (let x=0;x<1920;x++) {
         const h=v-curve[x]-.125;
-        const a=1/(1+Math.exp(-13*(h-.635))), q=exp((h-.53)*3.1), n=(rand()-.5)*(2+5*v);
+        const idx=Math.round((h+1)*4096)*3, n=(rand()-.5)*(2+5*v);
         const j=(1920*y+x)*4;
-        for (let k=0;k<3;k++) {
-          const l=white[k]+(light[k]-white[k])*q;
-          img.data[j+k]=l+(blue[k]-l)*a+n;
-        }
+        img.data[j]=colors[idx]+n;
+        img.data[j+1]=colors[idx+1]+n;
+        img.data[j+2]=colors[idx+2]+n;
         img.data[j+3]=255;
       }
     }

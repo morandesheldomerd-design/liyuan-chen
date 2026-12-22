@@ -288,7 +288,13 @@
     syncTime();
     syncVolume();
     pauseOutside.observe(video);
-    if (!previous && !reduced() && !document.hidden) play();
+    if (!previous && !reduced() && !document.hidden) {
+      const ready=()=>{
+        const box=video.getBoundingClientRect();
+        if (video.isConnected && !document.hidden && box.bottom>0 && box.top<innerHeight) play();
+      };
+      if (!window.chrome || !CLY.bufferPreview(video,ready)) play();
+    }
     return {
       video, toggle, wide, exit, player,
       destroy() {

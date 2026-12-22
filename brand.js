@@ -70,7 +70,7 @@
   const phoneBase = src(key('13_手机_03'));
   const phoneImage = i => {
     // Use the full-brightness originals for the two dimmed endpoint exports.
-    const image = i===1 || i===5 ? `assets/phone-${i}.png` : src(key('13_手机_'+pad(i)));
+    const image = i===1 || i===5 ? `assets/phone-${i}.webp` : src(key('13_手机_'+pad(i)));
     return `<div class="br-phone"><img loading="lazy" decoding="async" draggable="false" alt="打卡提醒 ${pad(i)}" src="${image}" width="620" height="880"></div>`;
   };
   const pop = '03_弹窗动画尾帧';
@@ -115,7 +115,7 @@
     </section></div>
     ${caseIntro(0)}
     <figure class="br-mg">
-      <video aria-label="敲出好运" src="${movie('M14')}" preload="none" muted loop playsinline width="1920" height="2188"></video>
+      <video aria-label="敲出好运" preload="none" muted loop playsinline width="1920" height="2188"></video>
       <button hidden>播放《敲出好运》</button>
     </figure>
     <section class="br-type" aria-label="字体作品">
@@ -176,7 +176,7 @@
   const popupRows = all('.br-popups>div');
   let frame = 0;
   function scrollPopups(){
-    if (frame) return;
+    if (frame || root.hidden || root.parentElement.hidden) return;
     frame=requestAnimationFrame(()=>{
       frame=0;
       const area = get('.br-popups').getBoundingClientRect();
@@ -200,12 +200,13 @@
   const sceneArt = all('.br-scenes>img');
   const sceneWindow = get('.br-window');
   const captions = all('.br-caption p');
-  // Fetch all three variants on entry to the brand work, not on the home page.
-  document.addEventListener('routechange',({detail:{route}})=>{
-    if (['brand','characters','popups','ott'].includes(route)) {
-      sceneArt.forEach(image=>{ image.loading='eager'; });
-    }
-  });
+  // Warm the three scenes together shortly before the sticky gallery.
+  const sceneLoader = new IntersectionObserver(([entry], observer)=>{
+    if (!entry.isIntersecting) return;
+    sceneArt.forEach(image=>{ image.loading='eager'; });
+    observer.disconnect();
+  }, {rootMargin:'1000px 0px'});
+  sceneLoader.observe(sceneWindow);
   function showScene(index) {
     const image = sceneArt[index];
     const pending = !image.complete || !image.naturalWidth;
@@ -370,7 +371,7 @@
     return {wrapper,stage,measure,render,snapshot,restore};
   });
   const drawGalleries=()=>{
-    if(root.offsetWidth) galleries.forEach(g=>g.render());
+    if(!root.hidden && !root.parentElement.hidden) galleries.forEach(g=>g.render());
   };
   let lastLayout='';
   function layoutBrand() {
@@ -403,17 +404,37 @@
   video.muted=true;
   function playLuck(){
     play.hidden=true;
+    if(!video.hasAttribute('src')) video.src=movie('M14');
+    else if(video.error) video.load();
+    if (!video.dataset.started) {
+      video.dataset.started='true';
+      if(!reduced() && CLY.bufferPreview(video,syncLuck)) return;
+    }
     video.play().catch(err=>{if(err.name!=='AbortError' && !video.error)play.hidden=false;});
   }
   play.addEventListener('click',playLuck);
-  video.addEventListener('error',()=>{play.hidden=true;});
+  video.addEventListener('error',()=>{video.poster=src(key('09_有好运视频底稿'));play.hidden=false;});
   let luckVisible=false;
   function syncLuck() {
     if (!luckVisible || document.hidden) {video.pause();return;}
-    if (!video.poster) video.poster=src(key('09_有好运视频底稿'));
+    if (!video.poster && reduced()) {
+      const pixels = video.clientWidth * devicePixelRatio;
+      const size = [480,960,1600,2400,3840].find(w=>w>=pixels) || 3840;
+      video.poster = 'assets/064-'+size+'.webp';
+    }
     if (reduced()) {video.pause();play.hidden=false;}
     else playLuck();
   }
+  // Prime the clip just before it scrolls into view. A full-resolution
+  // still is needed only if motion is disabled or the movie fails.
+  new IntersectionObserver(([entry], observer)=>{
+    if (!entry.isIntersecting || reduced() || document.hidden) return;
+    if (!video.hasAttribute('src')) {
+      video.preload='auto';
+      video.src=movie('M14');
+    }
+    observer.disconnect();
+  }, {rootMargin:'600px 0px'}).observe(video);
   new IntersectionObserver(([entry])=>{
     luckVisible=entry.isIntersecting;
     syncLuck();

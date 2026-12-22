@@ -39,7 +39,7 @@
   anime.innerHTML = `
     <article class="aa-gods">
       <div class="aa-hero">
-        <video muted playsinline loop preload="none" disablepictureinpicture aria-label="我敕封神明 · 角色短片" data-lazy-poster="assets/anime-M18-hd.webp" src="${movie('M18')}"></video>
+        <video muted playsinline loop preload="none" disablepictureinpicture aria-label="我敕封神明 · 角色短片" data-lazy-poster="assets/anime-M18-hd.webp" data-movie="M18"></video>
         <div class="aa-media-controls"><button type="button" data-action="mute">开启声音</button></div>
       </div>
       <header class="aa-intro">
@@ -57,7 +57,7 @@
           <p>「神明外卖单」定位为 A 级动画项目，采用 AI 制作流程，需快速完成 PV 以推动立项。首轮 PV 需求涵盖 15 个角色、12 个独立场景和 22 件重要道具，团队需在有限工期内统一角色设计标准。整体氛围定位为轻喜感，角色在荒诞处境中保持烟火气和幽默感，以打工人的实用逻辑解构超现实。</p>
         </div>
         <div class="aa-clip">
-          <video muted playsinline loop disablepictureinpicture disableremoteplayback preload="none" aria-label="神明外卖单" data-lazy-poster="${src(art('04_神明外卖单封面'))}" src="${movie('M20')}"></video>
+          <video muted playsinline loop disablepictureinpicture disableremoteplayback preload="none" aria-label="神明外卖单" data-lazy-poster="${src(art('04_神明外卖单封面'))}" data-movie="M20"></video>
         </div>
       </div>
       <div class="aa-tasks">${join(contributions,([label,title,copy],i)=>`
@@ -131,7 +131,7 @@
     ['群演','阵容 Agent','依据剧本与美学规范拆解群演需求，调用 Lineup Skill 生成整组候选。']
   ]
   const stageMotion = (key,poster,title,rate=1) => `<div class="aa-pane" hidden>
-    <video playsinline muted loop preload="none" disablepictureinpicture data-rate="${rate}" aria-label="${title}" data-lazy-poster="${src(work(poster))}" src="${movie(key)}"></video>
+    <video playsinline muted loop preload="none" disablepictureinpicture data-rate="${rate}" aria-label="${title}" data-lazy-poster="${src(work(poster))}" data-movie="${key}"></video>
     <div class="aa-transport" role="group" aria-label="${title}播放控制">
       <button type="button" aria-label="播放" title="播放">
         <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true">
@@ -157,7 +157,7 @@
         <div class="aa-bar">${previewBar('美学定义',1)}${menuButton('选择预览阶段')}</div>
         <div class="aa-menu-list" hidden>${join(['美学定义','主角团','群演','角色资产制作','角色视频测试'],(label,i)=>`<button type="button" data-show="${i}">${label}</button>`)}</div>
         <div class="aa-screen">
-          ${stageMotion('M23','01_美学定义1','美学定义',1.2)}
+          ${stageMotion('M23','01_美学定义1','美学定义')}
           ${join(castData,([key,title,copy])=>`<figure class="aa-pane" hidden>
             ${img(work('02_'+key),key,'(max-width:760px) 92vw, 60vw')}
             <figcaption><b>${title}</b><span>${copy}</span></figcaption></figure>`)}
@@ -374,7 +374,11 @@
       if (timer) return
       // play() alone cannot recover a failed media request after the local
       // preview restarts. Reload only the failed element, never a paused clip.
-      if (video.error) video.load()
+      if (!video.hasAttribute('src')) {
+        video.src=movie(video.dataset.movie)
+        if (CLY.bufferPreview(video,sync)) return
+      }
+      else if (video.error) video.load()
       if (!video.paused) return
       video.play().catch(error=>{
         if (!active() || error.name==='AbortError') return
@@ -441,7 +445,7 @@
         resume()
       })
       seek.addEventListener('input',()=>{
-        video.currentTime = seek.valueAsNumber
+        if (!scrubbing) video.currentTime = seek.valueAsNumber
         paintTime()
         describeTime()
       })
@@ -452,6 +456,7 @@
         seek.setPointerCapture(event.pointerId)
       })
       seek.addEventListener('lostpointercapture',()=>{
+        if (scrubbing && !seek.disabled) video.currentTime = seek.valueAsNumber
         scrubbing = false
         sync()
       })
