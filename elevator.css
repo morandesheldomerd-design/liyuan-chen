@@ -1,0 +1,118 @@
+/* 作品集 13 版。所有规则限定在组件内部。 */
+.project-elevator, .project-elevator * { box-sizing: border-box }
+.project-elevator {
+  font-family: "PingFang SC", "Microsoft YaHei", system-ui, sans-serif;
+  --edge: max(env(safe-area-inset-right), clamp(8px,1.04167vw,20px));
+  --size: clamp(44px,2.91667vw,56px);
+  --pitch: min(var(--size), (100dvh - 48px) / var(--rows));
+  --blue: #2839F6;
+  --ease: cubic-bezier(.18,.8,.22,1);
+}
+.project-elevator .pe-rail {
+  position:fixed;z-index:5;top:50%;right:var(--edge);
+  width:var(--size);padding:8px 0;transform:translateY(-50%);
+  display:grid;grid-template-rows:repeat(var(--rows),var(--pitch));
+  background:rgba(255,255,255,.93);border-radius:99px;
+  box-shadow:0 4px 16px #090b171f,inset 0 0 0 1px #1112271a;
+  backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);
+  transition:background .21s,box-shadow .21s;
+  user-select:none;-webkit-tap-highlight-color:transparent;
+  --base:rgb(67 68 78/.56);--active:var(--blue)
+}
+.project-elevator .pe-rail.dark {
+  background:rgb(33 33 40/.79);--base:rgb(255 255 255/.56);--active:#fff;
+  box-shadow:0 4px 16px #090b171f,inset 0 0 0 1px #fff3
+}
+.project-elevator .pe-rail a {
+  display:grid;place-items:center;padding:0;margin:0;text-decoration:none;cursor:pointer;touch-action:manipulation;
+  border-radius:99px;outline:none
+}
+.project-elevator .pe-rail a::before {
+  content:"";width:9px;height:9px;border-radius:10px;background:var(--base);
+  transition:width .2s var(--ease),height .32s var(--ease),background .2s
+}
+.project-elevator .pe-rail a[aria-current]::before{height:min(32px,calc(var(--pitch) - 6px));background:var(--active)}
+.project-elevator .pe-rail a.pointed:not([aria-current])::before{width:12px;height:12px;background:var(--active)}
+.project-elevator .pe-rail a:focus-visible{outline:2px solid var(--active);outline-offset:-3px}
+.project-elevator .pe-hint {
+  position: fixed;
+  z-index: 4;
+  right: calc(var(--edge) + var(--size) + 10px);
+  top: 50%;
+  width: max-content;
+  max-width: calc(100vw - var(--edge) - 82px);
+  border-radius: 12px;
+  pointer-events: none;
+  background: #fff;
+  color: #16171C;
+  box-shadow: inset 0 0 0 1px #E2E5F0, 0 6px 20px #20337912, 0 2px 5px #20337908;
+  opacity: 0;
+  transform-origin: right center;
+  transform: translate(6px, calc(var(--offset, 0px) - 50%)) scale(.975);
+  transition: transform 170ms var(--ease), opacity 115ms ease;
+}
+.project-elevator .pe-hint.visible {
+  opacity: 1;
+  pointer-events: auto;
+  cursor: pointer;
+  transform: translate(0, calc(var(--offset) - 50%)) scale(1);
+}
+.project-elevator .pe-hint div { display: none }
+.project-elevator .pe-hint div.active {
+  display: grid;
+  gap: 4px;
+  padding: 12px 16px;
+}
+.project-elevator .pe-hint.visible::before {
+  content: "";
+  position: absolute;
+  inset: 0 -12px 0 100%;
+  pointer-events: auto;
+}
+.project-elevator .pe-hint strong {
+  margin: 0; font-size: 20px;
+  line-height: 28px;
+  font-weight: 600;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+.project-elevator .pe-hint strong::before {
+  content: "";
+  width: 18px;
+  height: 18px;
+  background: conic-gradient(#ff36ae 25%, var(--blue) 0 50%, #ffdb32 0 75%, var(--blue) 0);
+}
+.project-elevator .pe-hint span { color: #666b7b; font-size: 15px; line-height: 24px }
+@media (max-width: 480px), (max-height: 450px) {
+  .project-elevator .pe-hint div.active { padding: 10px 12px }
+  .project-elevator .pe-hint span { font-size: 14px }
+  .project-elevator .pe-hint strong { font-size: clamp(15px,4.5vw,18px) }
+}
+@media (prefers-reduced-motion: reduce) {
+  .project-elevator .pe-rail, .project-elevator .pe-rail a::before, .project-elevator .pe-hint, .project-elevator .pe-hint div{transition:none}
+}
+@media (forced-colors: active){
+ .project-elevator .pe-rail{background:Canvas;outline:1px solid CanvasText}
+ .project-elevator .pe-rail a::before{background:CanvasText;forced-color-adjust:none}
+ .project-elevator .pe-rail a[aria-current]::before{background:Highlight}
+}
+
+.project-elevator .pe-rail{z-index:401}
+.project-elevator .pe-hint{z-index:400}
+.menu-open .project-elevator,html.cm-lock .project-elevator{display:none}
+/* The gutter is narrower than a touch target on phones. Keep the hit area
+   and tuck the idle capsule into the outer margin. */
+@media(max-width:900px){
+ .project-elevator{--edge:max(0px,env(safe-area-inset-right))}
+ .project-elevator .pe-rail:not(:has(:focus-visible,.pointed)){
+   background:transparent;box-shadow:none;backdrop-filter:none;-webkit-backdrop-filter:none
+ }
+ .project-elevator .pe-rail:not(:has(:focus-visible,.pointed))::before{
+   content:"";position:absolute;inset:6px 1px 6px auto;width:13px;border-radius:16px;
+   background:rgb(255 255 255/.90);box-shadow:0 2px 6px #15172f24;pointer-events:none
+ }
+ .project-elevator .pe-rail.dark:not(:has(:focus-visible,.pointed))::before{background:rgb(33 33 40/.79)}
+ .project-elevator .pe-rail:not(:has(:focus-visible,.pointed)) a::before{width:7px;translate:14.5px 0}
+ .project-elevator .pe-rail:not(:has(:focus-visible,.pointed)) a:not([aria-current])::before{height:7px}
+}

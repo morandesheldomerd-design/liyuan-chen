@@ -78,7 +78,7 @@
 #anime .aa-ocean h2 .aa-star{margin:0 .333333em 0 0}
 .aa-still-stage{position:relative;width:97.5%;margin-inline:auto;aspect-ratio:1854/1034;border-radius:calc(26 * var(--u));overflow:hidden}
 .aa-still-stage .aa-zoom{position:absolute;inset:0}
-.aa-still-stage .aa-zoom img{height:100%;object-fit:cover}
+.aa-still-stage .aa-zoom img{height:100%;object-fit:contain;object-position:center}
 .aa-still-stage .aa-zoom:focus-visible{outline-offset:-5px}
 .aa-still-tabs{display:flex;position:absolute;bottom:1%;right:2%}
 .aa-still-tabs button{width:clamp(40px,3.15vw,54px);height:44px;display:grid;place-items:center;border-radius:8px}

@@ -2,7 +2,7 @@
 @font-face{font-family:LiyuanDisplay;src:url("flow/icons/picaro.otf") format("opentype");font-weight:400;font-display:swap}
 @font-face{font-family:"ALT Picaro";src:url("flow/icons/picaro.otf") format("opentype");font-weight:400;font-display:swap}
 @font-face{font-family:Inter;src:url("assets/InterVariable.woff2") format("woff2");font-weight:100 900;font-display:swap}
-:root{--nav:clamp(51px,3.75vw,72px);--pad:max(1.25vw,18px);--ui:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-family:var(--ui);background:white;-webkit-font-smoothing:antialiased}
+:root{--nav:clamp(54px,4.6875vw,90px);--pad:max(1.25vw,18px);--ui:"Helvetica Neue",Arial,"PingFang SC","Microsoft YaHei",sans-serif;color:var(--ink);font-family:var(--ui);background:white;-webkit-font-smoothing:antialiased}
 *{box-sizing:border-box}
 [hidden]{display:none!important}
 html{scroll-padding-top:var(--nav);overflow-anchor:none}
@@ -29,32 +29,32 @@ main:focus,section[tabindex="-1"]:focus{outline:none}
     cursor:image-set(url('assets/pointer.png?v=14') 1x,url('assets/pointer@2x.png') 2x) 2 2,auto!important;
   }
 }
-/* The 1920 × 72 header scales with the artwork. Clamp the whole row together
+/* The 1920 × 90 header scales with the artwork. Clamp the whole row together
    so the type, gutters and buttons keep their proportions on laptops. */
-#topbar{--u:calc(var(--nav) / 72);height:var(--nav);position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;padding:0 max(17px,1.25%);background:#fffc;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);gap:calc(6 * var(--u))}
+#topbar{--u:calc(var(--nav) / 90);height:var(--nav);position:fixed;top:0;left:0;right:0;z-index:500;display:flex;align-items:center;padding:0 max(17px,1.25%);background:#fffc;backdrop-filter:blur(24px);-webkit-backdrop-filter:blur(24px);gap:calc(6 * var(--u))}
 /* A persistent scrollbar occupies part of 100vw. Use the actual 1872-unit
    content box (1920 minus both 24-unit insets) for horizontal alignment. */
 @supports (width:1cqi){
   @media(min-width:901px){
     #topbar{container-type:inline-size;gap:clamp(4.25px,100% * 6 / 1872,6px)}
-    #topbar>*{--u:clamp(51px / 72,100cqi / 1872,1px)}
+    #topbar>*{--u:clamp(.64px,100cqi / 1872,1px)}
   }
 }
-.wordmark{display:flex;align-items:center;gap:calc(9 * var(--u));width:calc(160 * var(--u));font:600 calc(24 * var(--u))/1.25 "PingFang HK","PingFang SC",sans-serif;color:var(--near-black)}
-.wordmark img{width:calc(31 * var(--u));height:calc(32 * var(--u));transform:translateX(var(--u))}
+.wordmark{display:flex;align-items:center;gap:calc(9 * var(--u));width:calc(211 * var(--u));font:600 calc(32 * var(--u))/1.25 "PingFang HK","PingFang SC",sans-serif;color:var(--near-black)}
+.wordmark img{width:calc(40 * var(--u));height:calc(42 * var(--u));transform:translateX(var(--u))}
 /* Reserve each label's width even when the current section changes weight. */
-#topbar nav{display:grid;grid-template-columns:7em 4em calc(77 * var(--u)) 4em;align-items:center;gap:calc(39 * var(--u));font:500 calc(18 * var(--u))/calc(24 * var(--u)) "PingFang SC","Microsoft YaHei",sans-serif}
+#topbar nav{display:grid;grid-template-columns:4em 7em 4em 4.3em;align-items:center;gap:calc(52 * var(--u));font:500 calc(24 * var(--u))/1.4 "PingFang SC","Microsoft YaHei",sans-serif}
 #topbar nav a{color:var(--nav-muted);transition:color .2s;white-space:nowrap;padding-block:9px}
 #topbar nav a:is(:hover,[aria-current]){color:var(--nav-active)}
 #topbar nav a[aria-current]{font-weight:600}
-#topbar .reach,#menu{display:flex;justify-content:center;align-items:center;height:calc(42 * var(--u));border-radius:calc(8 * var(--u));transition:background-color .16s,color .16s}
-.reach{background:var(--nav-contact);font:700 calc(20 * var(--u))/1.2 Inter,Arial,sans-serif;color:white;margin-left:auto;width:calc(205 * var(--u));gap:calc(10 * var(--u));font-optical-sizing:none;padding-right:calc(3 * var(--u));white-space:nowrap}
+#topbar .reach,#menu{display:flex;justify-content:center;align-items:center;height:calc(54 * var(--u));border-radius:calc(11 * var(--u));transition:background-color .16s,color .16s}
+.reach{background:var(--nav-contact);font:700 calc(26 * var(--u))/1.2 Inter,Arial,sans-serif;color:white;margin-left:auto;width:calc(264 * var(--u));gap:calc(10 * var(--u));font-optical-sizing:none;padding-right:calc(3 * var(--u));white-space:nowrap}
 .reach svg{width:1.12em;stroke-width:2.35;transition:rotate .16s}
 @media(min-width:761px){
   .reach svg{transform:translateY(.5px)}
   #menu:not([aria-expanded=true]) i{transform:translateY(-.5px)}
 }
-#menu{--stroke:calc(3 * var(--u));background:var(--nav-menu);width:calc(42 * var(--u));flex-direction:column;gap:calc(7 * var(--u))}
+#menu{--stroke:calc(3 * var(--u));background:var(--nav-menu);width:calc(54 * var(--u));flex-direction:column;gap:calc(7 * var(--u))}
 #menu i{width:46%;height:var(--stroke);background:currentColor;transition:transform .22s}
 @media(hover:hover) and (pointer:fine){
   #topbar .reach:hover{background-color:var(--blue)}
@@ -195,7 +195,7 @@ main:focus,section[tabindex="-1"]:focus{outline:none}
   .cv-window{grid-template-columns:24% 76%}
   .cv-tools button{width:5vw}
 }
-@media(max-width:900px){:root{--nav:64px}#topbar{padding-inline:var(--pad)}#topbar nav{display:none}}
+@media(max-width:900px){:root{--nav:64px}#topbar{padding-inline:var(--pad)}#topbar nav{display:flex;font-size:15px}#topbar nav a:not(#overview-return){display:none}}
 @media(max-width:760px){
   :root{--pad:16px}
   #topbar{gap:7px}
@@ -284,4 +284,18 @@ main:focus,section[tabindex="-1"]:focus{outline:none}
 }
 @media(prefers-reduced-motion:reduce){
  *,*::before,*::after{animation-duration:.001ms!important;transition-duration:.001ms!important;transition-delay:0ms!important;scroll-behavior:auto!important}
+}
+
+@media(min-width:901px) and (max-width:1120px) {
+  #topbar nav{gap:1.6em;font-size:14px}
+  #topbar .wordmark{width:120px}
+}
+@media(max-width:430px) {
+  #topbar .wordmark{width:auto;margin-right:6px}
+  #topbar .wordmark span{display:none}
+}
+@media(max-width:350px) {
+  #topbar{gap:4px}
+  #topbar .reach{width:110px}
+  #topbar nav{font-size:14px}
 }

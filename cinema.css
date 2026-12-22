@@ -1,5 +1,5 @@
 /* 原创视频 · drawing widths follow the 1920 px artboards. */
-#cinema, #film {
+#film {
   --cm-pad: max(16px,1.25vw);
   --cm-inset: 5vw;
   --cm-section-gap: 12.70833vw;
@@ -17,49 +17,10 @@
   color: var(--art-ink);
   background: white;
 }
-#cinema button, #film button {cursor:pointer; text-align:inherit}
-#cinema img, #film img {width:100%;height:auto}
-#cinema button:focus-visible, #film button:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
-#cinema {--chapter-inset:0px}
-.cm-lobby {padding:4.0625vw var(--cm-pad) 8.125vw}
-.cm-heading {display:flex;align-items:center;gap:1.25vw;font-size:var(--cm-title);line-height:1.122807;font-weight:600;letter-spacing:-.01754em;margin-bottom:3.33333vw}
-.cm-heading>span:first-child {display:grid;place-items:center;font-size:max(14px,1.04167vw);font-weight:500;line-height:1;border:1px solid var(--blue);border-radius:max(6px,.42vw);width:3em;height:2.2em;color:var(--blue)}
-
-.cm-heading em {font:400 1.193em/.94 LiyuanDisplay,Arial,sans-serif;letter-spacing:-.008em;margin-right:-.125em}
-.cm-heading b {position:relative;width:.825em;height:.825em}
-.cm-heading i {position:absolute;inset:0 42%;background:var(--pink)}
-.cm-heading i:nth-child(2) {transform:rotate(36deg)}
-.cm-heading i:nth-child(3) {transform:rotate(72deg)}
-.cm-heading i:nth-child(4) {transform:rotate(108deg)}
-.cm-heading i:nth-child(5) {transform:rotate(144deg)}
-.cm-heading small {margin-left:auto;font-size:max(14px,1.04vw);letter-spacing:0;color:var(--cm-gray);font-weight:500}
-.cm-posters {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--cm-pad)}
-.cm-still {display:block;position:relative;overflow:hidden;width:100%;border-radius:var(--cm-radius);aspect-ratio:16/9;background:var(--near-black)}
-.cm-still video, .cm-still img {position:absolute;inset:0;object-fit:cover;width:100%;height:100%}
-#cinema .cm-still img {height:100%}
-.cm-still video {opacity:0;transition:opacity 180ms}
-.cm-still video.is-playing {opacity:1}
-/* Remove only the letterbox baked into V19 when cropping its 16:9 preview. */
-#cm-cover-2 video {height:129%;top:-14.5%}
-.cm-still time {position:absolute;bottom:.83333vw;right:.9375vw;background:rgb(16 16 18 / .84);display:grid;place-items:center;width:4.5em;height:2.25em;color:white;font-size:var(--cm-caption);border-radius:.4em;font-weight:500;font-variant-numeric:tabular-nums}
-.cm-more {position:absolute;right:.55vw;top:50%;width:max(36px,3.32vw);aspect-ratio:1;transform:translateY(-50%) scale(.8);opacity:0;transition:opacity .2s,transform .2s;display:grid;place-items:center;border-radius:50%;background:white;color:var(--near-black)}
-.cm-more svg {width:50%}
-.cm-cover:is(:hover,:focus-visible) .cm-more {opacity:1;transform:translateY(-50%)}
-.cm-cover strong {display:block;font-size:clamp(20px,1.40625vw,44px);line-height:1.33333;font-weight:600;margin-top:max(12px,.9375vw)}
-.cm-cover .cm-meta {line-height:1.5;color:var(--cm-gray);display:block;font-size:var(--cm-caption);margin-top:max(6px,.416667vw);font-weight:500}
-/* 1920 × 1080 dark spread. The enlarged view keeps the full source image. */
-.cm-selection {padding:3.229167vw var(--cm-inset) 3.720833vw;background:var(--cm-dark);color:white}
-.cm-selection h3 {font-size:clamp(23px,1.85625vw,60px);font-weight:600;line-height:1.33333;margin-bottom:2.73333vw}
-.cm-gallery {display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:2.8875vw 1.25vw}
-#cinema .cm-gallery button {grid-column:span 2;cursor:zoom-in}
-#cinema .cm-gallery button:nth-child(-n+2) {grid-column:span 3}
-.cm-gallery img {aspect-ratio:2;object-fit:cover;border-radius:max(6px,.42vw)}
-.cm-gallery span {display:flex;justify-content:space-between;align-items:center;gap:.25em;margin-top:.729167vw;font-size:var(--cm-note);line-height:1.5;font-weight:600}
-.cm-gallery time, .cm-cues time {font-variant-numeric:tabular-nums;font-weight:500}
-.cm-gallery time {color:var(--cm-on-dark)}
-.cm-gallery button:is(:hover,:focus-visible) span {text-decoration:underline;text-underline-offset:.25em}
-#cinema .cm-gallery button:focus-visible {outline-color:white}
-
+#film button {cursor:pointer; text-align:inherit}
+#film img {width:100%;height:auto}
+#film button:focus-visible {outline:3px solid var(--blue);outline-offset:3px}
+.cm-cues time {font-variant-numeric:tabular-nums;font-weight:500}
 /* 影片详情。三部片各自保持画幅，六张跳转帧与色卡同宽。 */
 .cm-detail {
   --cm-picture: 1728/750;
@@ -88,7 +49,7 @@
 .cm-zhumo {--cm-picture:1920/804;--cm-copy-width:25em;--cm-cue-space:max(10px,.63125vw)}
 .cm-detail:has(+ .cm-story[hidden]) {padding-bottom:max(36px,4.35vw)}
 .cm-dream:has(+ .cm-story[hidden]) {padding-bottom:max(36px,4.53vw)}
-#film .cm-return, #cinema .cm-return {display:inline-flex;align-items:center;gap:.95em;color:var(--blue);font-size:max(15px,1.04167vw);font-weight:600;line-height:1.45;min-height:44px;padding-block:.575em}
+#film .cm-return {display:inline-flex;align-items:center;gap:.95em;color:var(--blue);font-size:max(15px,1.04167vw);font-weight:600;line-height:1.45;min-height:44px;padding-block:.575em}
 .cm-return svg {width:1.1em}
 .cm-title {display:flex;align-items:center;justify-content:space-between;gap:3vw;margin:.10417vw 0 2.8125vw}
 .cm-title h1 {font-size:var(--cm-title);font-weight:600;line-height:1.122807;letter-spacing:-.01754em}
@@ -153,11 +114,8 @@
 .cm-pixels {flex:none;display:grid;width:max(26px,2.45vw);aspect-ratio:1;grid-template-columns:repeat(3,1fr);gap:.021em}
 /* Each line advances the four colours by one in the 3×3 mark. */
 .cm-pixels {--diagonal:var(--desk-blue);--upper:var(--desk-yellow);--corner:var(--desk-sky);--lower:var(--desk-pink)}
-.cm-review .cm-pair>span:last-child .cm-pixels,.cm-desk .cm-pair>span:first-child .cm-pixels {
+.cm-review .cm-pair>span:last-child .cm-pixels {
   --diagonal:var(--desk-yellow);--upper:var(--desk-sky);--corner:var(--desk-pink);--lower:var(--desk-blue)
-}
-.cm-desk .cm-pair>span:last-child .cm-pixels {
-  --diagonal:var(--desk-pink);--upper:var(--desk-blue);--corner:var(--desk-yellow);--lower:var(--desk-sky)
 }
 .cm-pixels i {background:var(--diagonal);border-radius:.035em}
 .cm-pixels i:is(:nth-child(2),:nth-child(6)) {background:var(--upper)}
@@ -186,41 +144,11 @@
 #film .cm-modes button {flex:1;font-size:max(16px,1.18vw);font-weight:600;text-align:center;line-height:1;padding:.63em 0;border-bottom:1px solid var(--cm-rule)}
 #film .cm-modes button[aria-pressed=true] {border-color:var(--blue);box-shadow:0 1px var(--blue);color:var(--blue)}
 
-/* 导演拉片独立示例 */
-.cm-desk {position:relative;padding:12.916667vw var(--cm-pad) 3.645833vw}
-.cm-desk .cm-pair {font-size:clamp(32px,3.229167vw,100px);line-height:1.048387;letter-spacing:-.0371em}
-.cm-desk .cm-pair>span {justify-content:center}
-.cm-board {display:grid;grid-template-columns:minmax(0,1fr) 63.33333vw minmax(0,1fr);align-items:center;position:relative;margin:5.9375vw auto 0}
-#cinema .cm-board button {width:100%;border-radius:.83333vw;overflow:hidden;cursor:zoom-in}
-.cm-board ul {display:flex;flex-direction:column;align-items:flex-start;gap:2.96875vw;list-style:none;margin-bottom:.47vw}
-.cm-board ul:last-of-type {align-items:flex-end}
-.cm-board li {margin-inline:var(--indent);display:flex;flex-shrink:0;align-items:center;gap:.5em;border:1px solid var(--desk-label);padding-inline:.52em;width:9.16667vw;height:2.39583vw;font-size:1.09vw;line-height:1.2;white-space:nowrap;box-shadow:0 .18em .5em rgba(30,33,45,.05);border-radius:.6em;font-weight:500}
-.cm-board li::before {content:'';width:1em;aspect-ratio:1;background:var(--swatch);border-radius:.26em}
-.cm-board li:nth-child(1),.cm-board li:nth-child(6) {--indent:2.5vw}
-.cm-board li:nth-child(2),.cm-board li:nth-child(5) {--indent:3.95833vw}
-.cm-board li:nth-child(3),.cm-board li:nth-child(4) {--indent:4.84375vw}
-.cm-board p {grid-column:1/-1;text-align:center;margin-top:1.25vw;font-size:var(--cm-note);line-height:1.49;color:var(--cm-gray)}
-.cm-desk .cm-return {position:absolute;bottom:2.15vw;left:var(--cm-inset)}
-
 /* The 72px header replaces the original 90px row. Keep the original
-   board coordinates for the lobby, picture, and film descriptions. */
+   board coordinates for the picture and film descriptions. */
 .cm-slash {margin-inline:1.65em}
 @media (min-width:761px) {
-  .cm-lobby {padding-top:calc(8.75vw - min(var(--nav),4.6875vw))}
   .cm-detail {padding-top:calc(5.9375vw - min(var(--nav),4.6875vw))}
-  .cm-heading {gap:1.145833vw}
-  .cm-heading>span:first-child {font-family:Inter,sans-serif;transform:translateY(1px)}
-  .cm-heading em {margin-right:-.09em;transform:translateY(.052083vw)}
-  .cm-heading b {position:relative;top:.18229vw}
-  .cm-heading .cm-zh {transform:translateY(.18229vw)}
-  .cm-heading i {inset:0 42.5%}
-  .cm-heading small {font:500 max(14px,1.041667vw)/1.5 Inter,sans-serif;transform:translateY(.364583vw)}
-  .cm-cover strong {position:relative;top:.078125vw}
-  .cm-desk .cm-pair {position:relative;top:-.078125vw}
-  .cm-desk .cm-pair>span:first-child {padding-right:.72917vw}
-  .cm-desk .cm-pair>span:last-child {letter-spacing:-.054em;padding-right:.520833vw;gap:1.302083vw}
-  .cm-desk .cm-pair>span:last-child .cm-pixels {position:relative;top:.15625vw}
-  .cm-cover .cm-meta,.cm-gallery time {font-family:"PingFang SC",sans-serif}
   .cm-detail .cm-return[data-back] {position:relative;left:-.052083vw;top:-.104167vw}
   .cm-title h1 {position:relative;top:-.052083vw}
   .cm-title>p {position:relative;top:calc(100vw / 1920)}
@@ -241,11 +169,8 @@
 @media (min-width:761px) and (max-width:1280px) {
   .cm-copy span {font-size:6vw}
   .cm-copy.cm-long-copy span {font-size:4vw}
-  .cm-board li {font-size:13px;width:9.2em;height:2.25em;margin-inline:min(1.25vw,var(--indent))}
-  .cm-board ul {gap:2.1vw}
   .cm-legend span {font-size:12px}
   .cm-title>p {max-width:48%}
-  .cm-gallery span {font-size:14px}
   #film .cm-shots button {min-height:48px}
 }
 /* Let the text reflow once the desktop line breaks no longer fit. */
@@ -254,8 +179,6 @@
 }
 @media (min-width:761px) and (max-width:1024px) {
   .cm-story {--cm-analysis-height:max(340px,38.489583vw)}
-  .cm-board {grid-template-columns:1fr 60vw 1fr}
-  .cm-board li {margin-inline:auto}
   .cm-copy span {font-size:4.5vw}
   .cm-copy.cm-long-copy span {font-size:3.2vw}
   .cm-copy p {font-size:14px;line-height:1.4}
@@ -265,19 +188,7 @@
   .cm-modes {width:100%}
 }
 @media (max-width:760px) {
-  #cinema,#film {--cm-pad:clamp(16px,4vw,26px);--cm-inset:var(--cm-pad);--cm-caption:14px;--cm-note:15px;--cm-section-gap:clamp(68px,17vw,110px)}
-  .cm-lobby {padding-block:30px 56px}
-  .cm-heading {margin-bottom:22px;gap:12px}
-  .cm-posters {grid-template-columns:1fr;gap:26px}
-  .cm-still time {bottom:10px;right:10px}
-  .cm-still .cm-more {right:12px}
-  .cm-cover strong {font-size:22px}
-  .cm-cover .cm-meta {margin-top:4px;font-size:15px}
-  .cm-selection {padding-block:32px 42px}
-  .cm-selection h3 {margin-bottom:22px}
-  .cm-gallery {grid-template-columns:1fr;gap:26px}
-  #cinema .cm-gallery button:nth-child(n) {grid-column:1}
-  .cm-gallery span {margin-top:10px}
+  #film {--cm-pad:clamp(16px,4vw,26px);--cm-inset:var(--cm-pad);--cm-caption:14px;--cm-note:15px;--cm-section-gap:clamp(68px,17vw,110px)}
   .cm-detail {padding-top:8px}
   .cm-slash {margin-inline:1em}
   .cm-title {display:flex;flex-direction:column;align-items:stretch;margin:6px 0 21px;gap:15px}
@@ -290,17 +201,13 @@
   .cm-player .cm-seek {height:25px}
   .cm-cues {grid-template-columns:repeat(2,minmax(0,1fr));margin-top:20px;gap:16px 10px}
   .cm-swatches {margin-top:24px}
-  .cm-pair,.cm-desk .cm-pair {font-size:clamp(22px,6.7vw,36px);line-height:1.2}
+  .cm-pair {font-size:clamp(22px,6.7vw,36px);line-height:1.2}
   .cm-pair>span {gap:.29em;flex-wrap:wrap}
   .cm-pair>span+span {margin-top:5px}
   .cm-pixels {width:.83em}
   .cm-tags {font-size:14px;padding:.45em .65em}
   .cm-pair>span:first-child {display:grid;grid-template-columns:max-content max-content;justify-content:start}
   .cm-pair .cm-tags {grid-column:1/-1;justify-self:start;margin-bottom:5px}
-  .cm-cover strong {position:relative;top:.078125vw}
-  .cm-desk .cm-pair {position:relative;top:-.078125vw}
-  .cm-desk .cm-pair>span:first-child {justify-content:center}
-  .cm-desk .cm-tags {justify-self:center}
   .cm-review-links {margin-inline:var(--cm-pad)}
 
   .cm-review .cm-pair {margin-bottom:24px}
@@ -317,20 +224,9 @@
   .cm-legend {display:flex;flex-direction:column;align-items:start;margin-top:12px;gap:12px}
   .cm-modes {width:100%;gap:8px}
   #film .cm-modes button {padding-block:.9em;font-size:16px}
-  .cm-desk {padding-block:var(--cm-section-gap) 20px}
-  .cm-board {display:flex;flex-direction:column;gap:15px;margin-top:26px;padding-bottom:30px}
-  .cm-board button {order:-2;border-radius:7px}
-  .cm-board p {position:static;order:-1;align-self:flex-start;margin-bottom:6px}
-  .cm-board ul,.cm-board ul:last-of-type {margin:0;align-items:center;display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:15px 7px;width:100%}
-  .cm-board li {width:auto;height:auto;margin:0;padding:0;box-shadow:none;border:0;font-size:clamp(12px,3.3vw,16px);gap:.35em}
-  .cm-board li::before {width:.82em}
-  .cm-desk .cm-return {position:static;margin-top:6px}
 }
 /* Reserve the longest mode's copy so mobile controls do not move between shots. */
 @media (max-width:620px) {.cm-shots {--lines:5}}
 @media (max-width:512px) {.cm-shots {--lines:6}}
 @media (max-width:426px) {.cm-shots {--lines:7}}
 @media (max-width:360px) {.cm-shots {--lines:8}}
-@media (prefers-reduced-motion:reduce) {
-  .cm-still video,.cm-more {transition:none}
-}

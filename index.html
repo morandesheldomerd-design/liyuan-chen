@@ -12,13 +12,13 @@
 <link rel="preload" as="font" type="font/otf" href="flow/icons/picaro.otf" crossorigin>
 <link rel="icon" href="assets/mark.svg">
 <link rel="stylesheet" href="tokens.css?v=long-12">
-<link rel="stylesheet" href="main.css?v=long-15.2">
+<link rel="stylesheet" href="main.css?v=17.2">
 <link rel="stylesheet" href="brand.css?v=long-15.5">
-<link rel="stylesheet" href="animeai.css?v=long-15.6">
-<link rel="stylesheet" href="cinema.css?v=long-15">
-<link rel="stylesheet" href="reading.css?v=long-15.1">
-<link rel="stylesheet" href="deck.css?v=long-14">
-<link rel="stylesheet" href="projects-preview.css?v=long-14">
+<link rel="stylesheet" href="animeai.css?v=17.2">
+<link rel="stylesheet" href="cinema.css?v=17.2">
+<link rel="stylesheet" href="reading.css?v=17.2">
+<link rel="stylesheet" href="deck.css?v=17.2">
+<link rel="stylesheet" href="elevator.css?v=17.2">
 <link rel="stylesheet" href="badge.css?v=long-14">
 <link rel="stylesheet" href="flow.css?v=long-15.1">
 </head>
@@ -28,11 +28,11 @@
 <aside id="directory" inert aria-hidden="true" aria-label="网站目录">
   <div class="dir-grid">
     <section><h2>项目目录</h2>
-      <a href="#brand">运营视觉设计<small>01</small></a><a href="#anime">动漫美术设计<small>02</small></a>
-      <a href="#ai">AI设计工作流<small>03</small></a><a href="#cinema">影像创意制作<small>04</small></a>
+      <a href="#brand">运营视觉与品牌<small>01</small></a><a href="#anime">动漫美术<small>02</small></a>
+      <a href="#ai">AI 工作流<small>03</small></a>
     </section>
     <section><h2>作品集</h2>
-      <a href="#home">首页<small>01</small></a><a href="#resume">个人简历<small>02</small></a><a href="#projects">项目总览<small>03</small></a>
+      <a href="#home">首页<small>01</small></a><a href="#resume">个人简历<small>02</small></a><a href="#projects">项目入口<small>03</small></a>
     </section>
   </div>
   <footer>Liyuan Chen<br>视觉设计作品集 2026<a href="#projects">查看全部项目</a></footer>
@@ -73,7 +73,7 @@
     <a class="peek" hidden href="#projects">See projects<img draggable="false" data-art="首页_作品缩略图" alt="项目总览" width="388" height="252"></a>
   </section>
   <div class="reading-gap is-project is-plain" aria-hidden="true"></div>
-  <section id="resume" aria-labelledby="cv-head">
+  <section id="resume-intro" aria-labelledby="cv-head">
     <h2 id="cv-head" aria-label="从 ART DIRECTION 到角色设计、AI WORKFLOW、品牌与运营视觉">
       <svg viewBox="0 0 1380 160" aria-hidden="true">
         <text x="195" y="61">从</text><text class="cv-en" x="259" y="64.6" textLength="570" lengthAdjust="spacingAndGlyphs">ART DIRECTION</text>
@@ -85,35 +85,214 @@
         <text x="802" y="131">品牌与运营视觉</text>
       </svg>
     </h2>
-    <div class="cv-panes long-panel">
-      <div class="skills-list"></div>
-      <div class="cv-window">
-        <aside>
-          <div class="traffic" aria-hidden="true"><i></i><i></i><i></i></div>
-          <strong>陈俪媛</strong><p>视觉设计师</p>
-          <button data-cv="about" class="selected">个人简历</button>
-          <h3>工作经历</h3><button data-cv="youku">优酷</button><button data-cv="kuaishou">快手</button>
-          <h3>教育背景</h3><button data-cv="education">天津美院</button>
-        </aside>
-        <div class="cv-body">
-          <div class="cv-tools">
-            <div><button data-cv="about" class="selected">全部</button><button data-cv="work">工作</button><button data-cv="education">教育</button></div>
-          </div>
-          <div class="cv-reader">
-            <div class="cv-scroll" id="cv-text" data-inner-scroll tabindex="0" role="region" aria-label="简历全文"></div>
-            <div class="cv-track" role="scrollbar" tabindex="0" aria-label="简历阅读进度" aria-controls="cv-text" aria-orientation="vertical" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0" hidden>
-              <div class="cv-thumb"></div>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
   </section>
-  <div class="reading-gap is-project" aria-hidden="true"></div>
-  <section id="projects" aria-keyshortcuts="ArrowLeft ArrowRight" aria-labelledby="projects-title">
-    <div class="projects-wrap">
-      <h2 id="projects-title"><span class="tiles" aria-hidden="true"><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i><i></i></span>项目入口</h2>
-      <div class="deck"></div>
+  <resume-map id="resume" role="region" aria-label="个人简历"></resume-map>
+<template id="resume-template">
+<style>*{box-sizing:border-box}
+:host{--blue:#2839f6;--line:#dfe0e5;--move:380ms cubic-bezier(.22,.72,.2,1)}
+
+
+#stage{width:1728px;height:768px;position:absolute;top:0;left:0;transform-origin:0 0;display:flex;overflow:hidden;box-shadow:0 0 0 2px var(--line);border-radius:20px}
+button,a{color:inherit;font:inherit;background:none;border:none;margin:0;padding:0;text-align:left;cursor:pointer;text-decoration:none}
+:focus-visible{outline:3px solid var(--blue);outline-offset:-4px}
+nav{width:528px;border-right:1px solid var(--line);flex:none;position:relative;touch-action:pan-y pinch-zoom}
+nav button{display:block;width:100%;height:104px;position:relative;border-bottom:1px solid var(--line);overflow:hidden;transition:height var(--move)}
+nav button[aria-pressed=true]{height:456px}
+nav strong{font-size:48px;position:absolute;left:44px;top:0;line-height:104px;white-space:nowrap;font-weight:600}
+nav button:hover strong,nav [aria-pressed=true] strong{color:var(--blue)}
+nav [aria-pressed=true] strong:before{content:'';position:absolute;left:-24px;top:30px;width:6px;height:44px;border-radius:4px;background:var(--blue)}
+nav b{position:absolute;right:32px;top:104px;font:700 140px/169px system-ui;letter-spacing:-6px;color:#bcc3fc}
+nav small{position:absolute;left:36px;top:314px;white-space:pre;font-size:24px;line-height:38px;color:#73757d}
+aside{width:232px;flex:none;background:#f0f1f4;border-right:1px solid var(--line);padding:26px 22px}
+.dots{width:18px;height:18px;border-radius:50%;background:#ff625b;box-shadow:34px 0 #febf18,68px 0 #24c950;margin:0 8px 48px}
+h1{font-size:42px;line-height:53px;margin:0 6px;font-weight:600}
+aside p{font-size:26px;margin:6px 8px 32px}
+aside h2{font-size:22px;font-weight:500;color:#6d707b;margin:39px 6px 14px}
+aside button{display:block;width:100%;padding:10px 12px;font-size:24px;line-height:32px;border-radius:10px;margin-top:5px}
+aside button:before{content:'';display:inline-block;width:22px;height:16px;border:2px solid;border-radius:3px;margin-right:18px}
+aside .on,aside button:hover{background:#dedfe4}
+section{width:968px;position:relative;background:radial-gradient(#dadce4 .8px,transparent 1px) 0 0/24px 24px,#f6f7f9;touch-action:pan-y pinch-zoom}
+header{height:96px;display:flex;align-items:center;padding:0 24px;gap:26px;font-size:20px}
+.tabs,header a{border:1px solid var(--line);border-radius:13px;background:white;display:flex;align-items:center;height:48px;padding:5px}
+.tabs button{width:116px;text-align:center;line-height:36px;border-radius:9px}
+.tabs .on,.tabs button:hover{background:#ecedf1}
+header a{padding:0 25px;font-weight:500}
+output{margin-left:auto;color:var(--blue);font-weight:500;white-space:pre}
+.window{background:white;border:2px solid var(--line);position:absolute;left:24px;right:24px;top:96px;height:648px;overflow:hidden;border-radius:16px}
+article{position:absolute;left:29px;top:0;width:858px;transition:transform var(--move);color:#39393e}
+article div{position:absolute;font-size:22px;line-height:37.5px;white-space:pre-line}
+article .heading{font-size:29px;font-weight:600;color:#17181d;line-height:42px}
+article .topic{font-size:22.5px;color:var(--blue);font-weight:600;line-height:35px}
+article .date{font-size:25px;color:#71737c;line-height:31px}
+article .sub{font-size:23px;font-weight:600;line-height:34px}
+article hr{position:absolute;margin:0;left:30px;width:784px;border:none;border-top:1px solid var(--line)}
+#mark{position:absolute;left:8px;width:4px;border-radius:2px;background:var(--blue);transition:top var(--move),height var(--move)}
+#track{position:absolute;right:6px;top:20px;width:29px;height:604px;touch-action:none;cursor:pointer}
+#track:before,#thumb{content:'';position:absolute;left:12px;width:5px;height:100%;background:#ececf0;border-radius:5px}
+#thumb{height:100px;background:var(--blue);transition:transform var(--move)}
+.window:after{content:"";position:absolute;inset:auto 45px 0 0;background:#fff;height:var(--cover,0px);pointer-events:none;transition:height var(--move)}
+.drag .window:after,.drag article,.drag #thumb,.drag #mark{transition:none}
+@media(prefers-reduced-motion:reduce){:host{--move:0ms}}
+
+:host{display:grid;place-items:center;width:100%;height:100svh;min-height:280px;color:#17181d;font-family:"PingFang SC","Microsoft YaHei",sans-serif;--blue:#2839f6;--line:#dedfe5;--space:clamp(14px,1.28vw,24px);--size:clamp(36px,2.71vw,52px);--move:380ms cubic-bezier(.22,.72,.2,1);overscroll-behavior-x:none}
+.sheet{width:min(90vw,1728px,calc((100svh - var(--nav) - 100px) * 2.25))}
+.frame{width:100%;aspect-ratio:1728/768;position:relative}
+.bar,.title,.pager,.pager button,.read{display:flex;align-items:center}
+.bar{justify-content:space-between;margin-bottom:var(--space)}
+.title{font-weight:600;letter-spacing:-.03em;font-size:clamp(22px,2.1875vw,42px);line-height:1.33;margin:0;gap:.35em}
+.title i{height:.96em;aspect-ratio:1;background:conic-gradient(#ff32ac 0 25%,var(--blue) 25% 50%,#ffda32 50% 75%,var(--blue) 75%);border-radius:1px}
+.pager{gap:clamp(6px,.6vw,12px);font-size:clamp(14px,1.05vw,20px);color:#757781}
+.read{font-variant-numeric:tabular-nums;gap:.6em;margin-right:.45em}
+.position{color:#17181d;font-weight:600}
+.split{color:#a2a4ad}
+:host(:not([compact])) .read::before{content:"阅读进度";font-size:.92em;margin-right:.24em;color:#676972}
+nav,section{touch-action:auto}
+.pager button{width:var(--size);height:var(--size);justify-content:center;background:#ededf0;border-radius:50%;color:#26272c;transition:background .17s,color .17s;touch-action:manipulation}
+.pager svg{width:48%;fill:none;stroke:currentColor;stroke-linecap:round;stroke-linejoin:round;stroke-width:2.4}
+.pager button:disabled{color:#b6b7bd;cursor:default;background:#f5f5f7}
+.pager button:enabled:hover{background:#dedfe5}
+.pager button:enabled:active{background:var(--blue);color:white}
+#stage{background:white;box-shadow:0 0 0 1.5px var(--line)}
+button,a{-webkit-tap-highlight-color:transparent;touch-action:manipulation}
+nav button{transition:height var(--move);background:white}
+nav button:last-child{border-bottom:0}
+nav small{left:44px;color:#60626b}
+nav strong{transition:color .14s}
+aside button{white-space:nowrap;display:flex;align-items:center;gap:14px}
+aside button:before{box-sizing:border-box;margin:0;width:26px;height:21px;background:currentColor;clip-path:polygon(0 0,37% 0,47% 16%,100% 16%,100% 100%,0 100%,0 0,8% 10%,8% 90%,92% 90%,92% 26%,43% 26%,33% 10%,8% 10%,0 0);border:0}
+aside button[aria-pressed=true]{background:#dedfe4}
+.tabs button[aria-pressed=true]{background:#ecedf1}
+aside button:not([aria-pressed=true]):hover,.tabs button:not([aria-pressed=true]):hover{background:rgba(128,132,145,.08)}
+nav button:not([aria-pressed=true]):hover strong{color:#4f5368}
+nav button:not([aria-pressed=true]):hover{background:#fafbff}
+header a{gap:12px;white-space:nowrap}
+header a:hover{color:var(--blue)}
+article{will-change:transform}
+article .row{overflow-wrap:anywhere}
+:host(:not([compact])) article .skill-copy{line-height:34px}
+article hr{background:#e3e4e8;height:1px;border:0}
+#track{user-select:none;-webkit-user-select:none}
+#thumb{cursor:grab}
+#thumb:before{content:"";position:absolute;inset:0 -12px}
+#thumb:active{cursor:grabbing}
+#thumb,#track:before{width:6px}
+#track:hover #thumb,.drag #thumb{width:9px;left:10.5px}
+#stage.fit *{transition:none!important}
+:host([compact]){--size:44px;--space:14px}
+:host([compact]) .sheet{width:min(92vw,730px);height:min(calc(100svh - var(--nav) - 36px),1080px);display:flex;flex-direction:column}
+:host([compact]) .bar{height:44px;flex:none}
+:host([compact]) .frame{flex:1;min-height:0;aspect-ratio:auto}
+:host([compact]) #stage{width:100%;height:100%;display:flex;flex-direction:column;transform:none;border-radius:14px}
+:host([compact]) nav{display:grid;grid-template-columns:1fr 1fr;width:100%;flex:none;touch-action:pan-y pinch-zoom;border:none;border-bottom:1px solid var(--line)}
+:host([compact]) nav button{height:46px;border:none;padding-left:clamp(14px,4vw,32px);border-bottom:1px solid #eeeef3}
+:host([compact]) nav button:nth-child(even){border-left:1px solid #eeeef3}
+:host([compact]) nav strong{font-size:clamp(15px,4.15vw,19px);position:relative;left:auto;line-height:44px}
+:host([compact]) nav [aria-pressed=true] strong:before{height:1.1em;top:.18em;width:3px;left:-9px}
+:host([compact]) nav small,:host([compact]) nav b,:host([compact]) aside,:host([compact]) output,:host([compact]) #track,:host([compact]) .window:after{display:none}
+:host([compact]) section{flex:1;width:100%;min-height:0;display:flex;flex-direction:column;padding:0 8px 8px;touch-action:pan-y pinch-zoom}
+:host([compact]) header{height:60px;flex:none;padding:0 2px;gap:8px;justify-content:space-between;font-size:14px}
+:host([compact]) .tabs,:host([compact]) header a{height:44px;border-radius:10px;padding:2px}
+:host([compact]) .tabs button{width:clamp(49px,14vw,80px);line-height:38px}
+:host([compact]) header a{padding:0 10px;gap:5px}
+:host([compact]) .window{position:relative;inset:auto;flex:1;overflow:auto;min-height:0;height:auto;scrollbar-color:var(--blue) transparent;scrollbar-width:thin;border:1px solid var(--line);border-radius:10px}
+:host([compact]) article{position:relative;left:0;height:auto;width:100%;padding:16px 18px;transition:none}
+:host([compact]) article .row{position:relative;left:auto!important;top:auto!important;text-align:left!important;width:auto!important;font-size:16px!important;line-height:1.72;margin:0 0 14px;white-space:pre-line}
+:host([compact]) article .heading{font-size:20px!important;line-height:1.45;margin-bottom:9px}
+:host([compact]) article .date{font-size:14px!important;margin-bottom:0}
+:host([compact]) article .topic{margin:18px 0 4px}
+:host([compact]) article .meta{color:var(--blue);margin-top:-10px;font-size:14px!important}
+:host([compact]) article hr{position:static;width:100%;margin:24px 0}
+:host([compact]) #mark{left:6px;width:3px}
+/* Keep the five skills together on portrait phones. Short screens can scroll. */
+@media(max-width:560px) and (orientation:portrait){
+ :host([compact]) article #skills-more{font-size:18px!important;line-height:24px;margin-bottom:7px}
+ :host([compact]) article #skills-more ~ .topic{line-height:22px;margin:8px 0 2px}
+ :host([compact]) article .skill-copy{font-size:15px!important;line-height:21px;margin:0}
+}
+@media(max-width:560px) and (orientation:portrait) and (max-height:843px){
+ :host([compact]) article .skill-copy{font-size:14px!important;line-height:20px}
+ :host([compact]) article #skills-more ~ .topic{margin:6px 0 1px}
+}
+@media(max-width:380px){header a span{display:none}header a{min-width:44px;justify-content:center}}
+@media(max-height:500px){
+ :host([compact]) .sheet{width:94vw;height:calc(100svh - var(--nav) - 16px)}
+ :host([compact]) .bar{margin-bottom:8px}
+ :host([compact]) nav{grid-template-columns:repeat(4,1fr)}
+ @media(max-width:560px){:host([compact]) nav{grid-template-columns:repeat(2,1fr)}}
+ :host([compact]) nav button{padding:0 0 0 15px;border-left:1px solid var(--line)}
+ :host([compact]) nav strong{font-size:clamp(13px,2vw,16px)}
+ :host([compact]) header{height:50px}
+}
+@media(prefers-reduced-motion:reduce){:host{--move:0ms}*{transition:none!important;scroll-behavior:auto!important}}
+
+/* 原生页面提供阅读所需的全部滚动距离，固定层只保留简历窗口。 */
+:host{display:block;position:relative;height:auto;overflow:visible;overflow-anchor:none}
+.sticky{position:sticky;top:0;display:grid;place-items:center;height:100svh;min-height:280px}
+.travel{width:1px;pointer-events:none}
+.window,:host([compact]) .window{overflow:clip}
+.window::after{display:none}
+article,#mark,#thumb{transition:none}
+nav button{transition:height 300ms cubic-bezier(.22,.72,.2,1)}
+#track{cursor:pointer}
+#stage,nav,section,article{overflow-anchor:none}
+@media(prefers-reduced-motion:reduce){nav button{transition:none}}
+
+.sticky{top:var(--nav);height:calc(100svh - var(--nav));min-height:0}
+.row a:hover{color:var(--blue)}
+@media(max-height:355px){
+ :host([compact]) .bar{height:34px}
+ :host([compact]) nav button{height:32px}
+ :host([compact]) nav strong{line-height:32px}
+ :host([compact]) header{height:44px}
+}
+</style>
+<div class="sticky"><div class="sheet">
+ <div class="bar">
+  <h2 class="title"><i aria-hidden="true"></i>个人简历</h2>
+  <div class="pager" role="group" aria-label="逐段阅读">
+   <span class="read" aria-live="polite" aria-atomic="true"><span class="position">01</span><span class="split">/</span>07</span>
+   <button class="prev" aria-label="上一段" title="上一段"><svg viewBox="0 0 24 24"><path d="m5 15 7-7 7 7"/></svg></button>
+   <button class="next" aria-label="下一段" title="下一段"><svg viewBox="0 0 24 24"><path d="m5 9 7 7 7-7"/></svg></button>
+  </div>
+ </div>
+ <div class="frame">
+<div id="stage">
+<nav aria-label="简历章节"></nav>
+<aside>
+<div class="dots"></div>
+<h1>陈俪媛</h1><p>视觉设计师</p>
+<button data-y="0">个人简历</button>
+<h2>工作经历</h2>
+<button data-y="644">优酷</button>
+<button data-y="1833">快手</button>
+<h2>教育背景</h2>
+<button data-y="2849">天津美院</button>
+</aside>
+<section aria-label="简历阅读区">
+<header><div class="tabs"><button data-y="0">全部</button><button data-y="644">工作</button><button data-y="2849">教育</button></div>
+<output aria-live="polite"></output>
+<a aria-label="下载简历 PDF" download="陈俪媛_视觉设计师_简历.pdf" href="Liyuan-Chen.pdf?v=2.0"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v13m-5-5 5 5 5-5M4 17v4h16v-4"/></svg><span>下载简历 PDF</span></a></header>
+<div class="window"><article id="document"><i id="mark"></i></article>
+<div id="track" role="scrollbar" tabindex="0" aria-label="简历全文" aria-orientation="vertical" aria-valuemin="0" aria-controls="document"><div id="thumb"></div></div>
+</div>
+</section>
+</div>
+</div>
+</div></div>
+<div class="travel" aria-hidden="true"></div>
+</template>
+  <section id="projects" aria-labelledby="projects-title">
+    <div class="overview">
+      <div class="project-slider" aria-keyshortcuts="ArrowLeft ArrowRight Home End">
+        <h2 class="heading" id="projects-title"><img src="assets/projects16/mark.jpg" alt="" loading="lazy">项目入口</h2>
+        <div class="stage"></div>
+        <div class="controls"><div class="tabs" role="group" aria-label="选择展开的项目"></div></div>
+        <span class="project-status" aria-live="polite"></span>
+      </div>
+      <section class="project-shorts" aria-labelledby="shorts-title">
+        <h2 class="heading" id="shorts-title"><img src="assets/projects16/star.jpg" alt="" loading="lazy">原创短片</h2>
+        <div class="short-grid"></div>
+      </section>
     </div>
   </section>
   <div class="reading-gap is-project is-plain" aria-hidden="true"></div>
@@ -133,7 +312,6 @@
   <section id="brand"></section>
   <section id="anime"></section>
   <section id="ai"></section>
-  <section id="cinema"></section>
 </main>
 <main id="film" hidden></main>
 <dialog id="lightbox" aria-label="作品大图">
@@ -142,15 +320,15 @@
   <button data-close aria-label="关闭大图" autofocus>×</button>
 </dialog>
 <script src="assets.js?v=long-12"></script>
-<script src="core.js?v=long-14"></script>
-<script src="resume.js?v=long-14"></script>
+<script src="core.js?v=17.2"></script>
+<script src="resume.js?v=5.4"></script>
 <script src="badge.js?v=long-14"></script>
 <script src="home.js?v=long-15.1"></script>
-<script src="deck.js?v=web2-14"></script>
+<script src="deck.js?v=17.2"></script>
 <script src="brand.js?v=long-15"></script>
-<script src="animeai.js?v=web2-15.6"></script>
+<script src="animeai.js?v=17.2"></script>
 <script src="flow.js?v=web2-15.1"></script>
-<script src="cinema.js?v=web3-15.4"></script>
-<script src="project-links.js?v=long-14"></script>
+<script src="cinema.js?v=17.2"></script>
+<script src="elevator.js?v=17.2"></script>
 </body>
 </html>

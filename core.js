@@ -7,7 +7,7 @@
   header.innerHTML = `
   <a href="#home" class="wordmark" aria-label="Liyuan 首页"><img src="assets/mark.svg" alt="" width="30" height="31"><span>Liyuan</span></a>
   <nav aria-label="作品栏目">
-    <a href="#brand">运营视觉与品牌</a><a href="#anime">动漫美术</a><a href="#ai">AI 工作流</a><a href="#cinema">原创视频</a>
+    <a id="overview-return" href="#projects">项目入口</a><a href="#brand">运营视觉与品牌</a><a href="#anime">动漫美术</a><a href="#ai">AI 工作流</a>
   </nav>
   <a href="#contact" class="reach"><svg viewBox="0 0 28 22" fill="none" stroke="currentColor" stroke-width="2.6" aria-hidden="true"><path d="M2 2H26V20H2ZM2 3L14 12L26 3"/></svg>Contact Me</a>
   <button id="menu" aria-controls="directory" aria-expanded="false" aria-label="打开目录"><i></i><i></i></button>`;
@@ -68,18 +68,40 @@
   document.addEventListener('routechange',updateRetries);
   // The small inset leaves all eight square tips inside the viewBox at any angle.
   const star = cls => `<svg class="${cls}" viewBox="-25 -25 50 50" aria-hidden="true"><path d="M0-24V24M-24 0H24M-17-17L17 17M-17 17L17-17" fill="none" stroke="currentColor" stroke-width="9"/></svg>`;
-  const workRoutes=['brand','anime','ai','cinema'];
+  const workRoutes=['brand','anime','ai'];
+  function addEndCards(){
+    const grid='<span class="br-matrix" aria-hidden="true">'+'<i></i>'.repeat(9)+'</span>';
+    workRoutes.forEach((id,index)=>{
+      const title=header.querySelector('nav a[href="#'+id+'"]').textContent;
+      const card=document.createElement('footer');
+      card.className='column-end';
+      card.innerHTML=`<div>
+        <div class="end-index">${grid}栏目结束 <span><b>0${index+1}</b> / 0${workRoutes.length}</span></div>
+        <strong>${title}${star('aa-star')}</strong>
+      </div>
+      <span class="end-note">用顶部导航切换栏目，或从右侧目录回看作品。</span>`;
+      document.getElementById(id).append(card);
+    });
+  }
   const homeRoutes=['home','resume','projects','contact'];
-  // Deep links use the same document and history stack as the four main links.
+  // Deep links use the same document and history stack as the main links.
   const details=new Map([
     ['characters','.br-characters'],['popups','.br-pop'],['ott','.br-ott'],
     ['miaoya','.br-mi'],
     ['posters','.aa-posters'],['delivery','.aa-delivery .aa-split'],['stills','.aa-stills'],
     ['stages','.aa-stage'],['skills','.aa-library'],['wiki','.aa-wiki']
   ]);
-  const workRoute=r=>details.has(r) || workRoutes.includes(r) || workRoutes.some(id=>r==='after-'+id);
+  const workRoute=r=>details.has(r) || workRoutes.includes(r);
   const valid=r=>homeRoutes.includes(r)||workRoute(r)||/^film\/[123]$/.test(r);
-  const routeName=()=>valid(location.hash.slice(1))?location.hash.slice(1):'home';
+  function routeName() {
+    const route=location.hash.slice(1);
+    // Old bookmarks now open the homepage where the three shorts live.
+    if(route==='cinema'||route==='after-cinema'){
+      history.replaceState(history.state,'','#projects');
+      return 'projects';
+    }
+    return valid(route)?route:'home';
+  }
   const pageName=r=>workRoute(r)?'work':homeRoutes.includes(r)?'home':'film';
   const locations = new Map();
   let key=0, serial=0, current, lastFocus;
@@ -213,7 +235,7 @@
     if (push.entry && !push.uniform && push.tick && tickHint(event) &&
         amount === prev && amount === push.peak && amount >= 20 && gap >= 35) return false;
     // A notch landing on the first/last frame is still a notch. Decide
-    // before merging a second sample, including at a project boundary.
+    // before merging a second sample, including at the home opening.
     if ((push.panel || push.reading || push.boundary) && push.uniform && !event.deltaX) {
       const ticks = push.tick && tickHint(event);
       if (amount === prev && ((ticks && (amount >= 5 || gap >= 26)) ||
@@ -273,12 +295,12 @@
     push.peak = Math.max(push.peak,amount);
     return true;
   }
-  const reader = $('.cv-scroll');
+
   function canRead(el,dy) {
     return dy > 0 ? el.scrollTop + el.clientHeight < el.scrollHeight - 1 : el.scrollTop > 1;
   }
   function wheelTarget(dy) {
-    let stop = CLY.turns?.stop(dy) ?? null;
+    let stop = null;
     for (const controller of controllers) {
       const target = controller.wheelStop(dy);
       if (target && (!stop || Math.abs(target.y-scrollY) < Math.abs(stop.y-scrollY))) stop = target;
@@ -291,14 +313,6 @@
         document.documentElement.classList.contains('cm-lock') || !event.deltaY) return;
     let dy = wheelPixels(event);
     const direction = Math.sign(dy);
-    if (CLY.turns?.active) {
-      event.preventDefault();
-      if (!push) rememberPush(event,dy);
-      push.last=event.timeStamp;
-      push.momentum ||= !!event.momentum;
-      push.stopped=true;
-      return;
-    }
     // A scrollbar drag, restored position or native scroll may have already
     // left the stop. Its gesture cannot hold a different part of the page.
     if (push?.heldY != null && Math.abs(scrollY-push.heldY)>1) resetWheel();
@@ -331,9 +345,7 @@
     }
 
     const hit = document.elementFromPoint(event.clientX,event.clientY) || event.target;
-    const nested = hit.closest('[data-inner-scroll]:not(.cv-scroll),.aa-wiki-page');
-    const overText = hit.closest('.cv-reader') && CLY.cv.inRange();
-    const reading = overText ? reader : nested;
+    const reading = hit.closest('[data-inner-scroll],.aa-wiki-page');
     const opening = CLY.home?.canSwitch(direction);
     const stop = opening ? {y:0} : wheelTarget(dy);
     if (diagonal) {
@@ -344,17 +356,17 @@
     // Keep a document swipe in its original scroller through the inertial tail.
     // A fresh push at an edge can then advance the panel or leave it normally.
     if (push?.reading || (reading && !push?.approach && canRead(reading,dy))) {
-      if (!push?.reading && nested && !nested.closest('.scene-pinned')) return resetWheel();
+      if (!push?.reading && reading && !reading.closest('.scene-pinned')) return resetWheel();
       event.preventDefault();
       if (!push?.reading) {
         if (!push) rememberPush(event,dy);
         push.reading = reading;
         push.heldY = scrollY;
-        push.remaining = reading === reader ? reader.clientHeight * .8 : Infinity;
+        push.remaining = Infinity;
         push.top = reading.scrollTop;
       }
       const scroller = push.reading;
-      const step = Math.min(push.remaining,Math.abs(dy) * (scroller === reader ? .5 : 1));
+      const step = Math.min(push.remaining,Math.abs(dy));
       push.remaining -= step;
       push.top += direction * step;
       scroller.scrollTop = push.top;
@@ -372,8 +384,8 @@
       const precise = push?.approach || Math.abs(dy) < 40 || event.deltaX ||
         Math.abs(event.wheelDeltaY) % 120 || event.momentum;
       const approaching = stop && event.deltaMode === 0 &&
-        (distance <= 300 || ((precise || stop.boundary) && distance <= innerHeight * 2));
-      if (approaching || (event.target.closest('.cv-scroll') && canRead(reader,dy))) {
+        (distance <= 300 || (precise && distance <= innerHeight * 2));
+      if (approaching) {
         event.preventDefault();
         if (!push) rememberPush(event,dy);
         push.approach = true;
@@ -396,9 +408,8 @@
     push.stopped = true;
     push.panel = stop.panel;
     push.entry = stop.entry;
-    push.boundary = stop.boundary || opening;
+    push.boundary = opening;
     if (opening) CLY.home.switchOpening(direction);
-    else if (stop.turn) CLY.turns.play(stop);
     else {
       window.scrollTo(0,stop.y);
       push.heldY = scrollY;
@@ -428,13 +439,18 @@
     if (document.body.dataset.page === 'work') CLY.layoutBrand?.();
   }
   function refresh() {
+    navFrame=0;
     // Arm before the two-screen precision approach starts. Reuse the
     // geometry read needed for rendering instead of hit-testing every tick.
     const margin = innerHeight * 2 + 320;
     let needed = document.body.dataset.page === 'home' && scrollY <= margin;
     for (const c of controllers) if (c.update(margin)) needed = true;
-    listenForStops(needed || !!CLY.turns?.near(margin));
-    highlight();
+    listenForStops(needed);
+    if(document.body.dataset.page==='home'){
+      const box=$('#projects').getBoundingClientRect();
+      const middle=(innerHeight+navHeight())/2;
+      highlight(box.top<=middle && box.bottom>=middle?'projects':null);
+    }
   }
   const reflow=()=>{measure();refresh();};
   addEventListener('resize',reflow);
@@ -456,30 +472,18 @@
   }
   menu.onclick=()=>openDrawer(drawer.inert);
   veil.onclick=()=>openDrawer(false);
-  function highlight() {
-    navFrame=0;
-    let active='';
-    if(pageName(current)==='work'){
-      const bar=navHeight(), mid=(innerHeight+bar)/2;
-      // Keep the preceding section highlighted until the next work enters.
-      for(const id of workRoutes){
-        const section=document.getElementById(id);
-        if (!section.getClientRects().length) continue;
-        const top=section.getBoundingClientRect().top;
-        if (top<=mid) active=id;
-      }
-    } else if(pageName(current)==='film')active='cinema';
-    if (active===highlighted) return;
+  let highlighted;
+  function highlight(active) {
+    if(highlighted===active)return;
     highlighted=active;
     for(const a of header.querySelectorAll('nav a')) {
       if(a.hash==='#'+active)a.setAttribute('aria-current','location');
       else a.removeAttribute('aria-current');
     }
   }
-  let highlighted='';
   function savePosition(){
     if(current)locations.set(key,{
-      y:scrollY,focus:document.activeElement,scene:CLY.home?.scene
+      y:scrollY,focus:document.activeElement,scene:CLY.home?.scene,slide:CLY.deck?.selected
     });
   }
   function show(route,restore=false) {
@@ -491,6 +495,11 @@
     document.body.dataset.page=page;
     const detail=details.get(route);
     const dest=detail ? $(detail) : document.getElementById(page==='film'?'film':route);
+    // Only the selected project contributes to the scroll range. Resolve
+    // chapter links before measuring sticky panels or restoring history.
+    const project=dest.closest('#work > section');
+    for(const id of workRoutes) document.getElementById(id).hidden=id!==project?.id;
+    highlight(project?.id);
     const saved=restore?locations.get(key):undefined;
     document.dispatchEvent(new CustomEvent('routechange',{detail:{route,restore,saved}}));
     measure();
@@ -505,6 +514,16 @@
     const y=saved?.y ?? start ?? (dest.getBoundingClientRect().top+scrollY-navHeight()-inset);
     const target=Math.max(0,Math.round(y));
     window.scrollTo(0,target);
+    // On mobile the remounted resume can grow before the first paint,
+    // leaving the short-film row outside the initial scroll range.
+    if(page==='home' && (saved?.focus?.closest('#projects') || route==='projects')){
+      const visit=key, initialY=scrollY;
+      requestAnimationFrame(()=>{
+        if(key!==visit || scrollY!==initialY)return;
+        const destination=saved?.y ?? CLY.deck.start();
+        if(Math.abs(scrollY-destination)>1)window.scrollTo(0,destination);
+      });
+    }
     refresh();
     const focus=saved?.focus;
     if(focus?.isConnected&&focus!==document.body&&!focus.closest('[hidden],[inert]'))focus.focus({preventScroll:true});
@@ -520,17 +539,15 @@
     savePosition();
     const prev=current;
     key=++serial;
-    history.pushState({key,prev},'','#'+route);
+    const fromDeck=pageName(prev)==='home' && pageName(route)!=='home' && !!document.activeElement.closest('#projects')
+    history.pushState({key,prev,fromDeck},'','#'+route);
     show(route);
-  }
-  function back(fallback='cinema'){
-    if(history.state?.prev&&pageName(history.state.prev)===pageName(fallback))history.back();
-    else go(fallback);
   }
   history.scrollRestoration='manual';
   addEventListener('popstate',e=>{
     savePosition();
     key=e.state?.key??++serial;
+    if(e.state?.key==null)history.replaceState({key},'',location.href);
     show(routeName(),true);
   });
   addEventListener('scroll',()=>{ if(!navFrame)navFrame=requestAnimationFrame(refresh); },{passive:true});
@@ -602,8 +619,24 @@
   big.onpointerup=big.onpointercancel=e=>pointers.delete(e.pointerId);
   big.ondblclick=e=>scale(z===1?2:1,e.clientX,e.clientY);
   light.onkeydown=e=>{if(e.key==='+'||e.key==='=')scale(z*1.35);if(e.key==='-')scale(z/1.35);};
-  window.CLY={src,img,movie,star,go,back,sequence,zoom,reduced};
+  const returnToDeck=()=>history.state?.fromDeck ? history.back() : go('projects');
+  // A direct visit always lands on the project selector. Coming back from a
+  // card restores that exact cover, including on a small touchscreen.
+  $('#overview-return').addEventListener('click',e=>{
+    if(!history.state?.fromDeck||e.button||e.ctrlKey||e.metaKey||e.shiftKey||e.altKey)return;
+    e.preventDefault();
+    returnToDeck();
+  });
+  window.addEventListener('keydown',e=>{
+    if(e.key!=='Escape'||e.repeat||e.defaultPrevented||!drawer.inert||light.open||
+       !history.state?.fromDeck||document.fullscreenElement||document.documentElement.classList.contains('cm-lock')||
+       document.querySelector('.pe-hint.visible,.aa-menu-list:not([hidden]),.aa-doc:not([hidden]),[data-preview][aria-expanded="true"]'))return;
+    e.preventDefault();
+    returnToDeck();
+  },true);
+  window.CLY={panelStart:panel=>controllers.find(c=>c.panel===panel)?.start(),returnToDeck,src,img,movie,star,go,sequence,zoom,reduced};
   addEventListener('DOMContentLoaded',()=>{
+    addEndCards();
     history.replaceState({key:0},'',location.href);
     show(routeName());
 
