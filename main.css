@@ -166,6 +166,12 @@ main:focus,section[tabindex="-1"]:focus{outline:none}
   .qr-row picture img{transition:transform 320ms cubic-bezier(.22,.61,.36,1)}
   .qr-row :is(a,button):hover picture img{transform:scale(1.035)}
 }
+/* The 656px source has unequal margins. Use the code center for both placement and zoom. */
+.qr-row a picture{background:#272727}
+.qr-row a picture img{
+  translate:calc(100% * 8.5 / 656) calc(-100% * 5 / 656);
+  transform-origin:calc(100% * 319.5 / 656) calc(100% * 333 / 656);
+}
 /* Frame the 600px code around (444,612) on the 888 × 1131 card.
    Only the thumbnail uses the dark palette. The dialog shows the original. */
 .qr-row button picture{position:relative;aspect-ratio:656/659;background:#282828}
