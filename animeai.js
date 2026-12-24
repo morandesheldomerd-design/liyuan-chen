@@ -15,9 +15,9 @@
   const imgButton = (key, title, size='100vw', alt=title) => `<button type="button" class="aa-zoom" data-zoom="${key}" aria-label="放大查看${title}">${img(key, alt, size)}</button>`
 
   const stills = [
+    ['06_半夏','半夏'],
     ['06_静帧_01','披甲武士'],
-    ['06_静帧_02','持杖少年'],
-    ['06_半夏','半夏']
+    ['06_静帧_02','持杖少年']
   ]
 
   const designs = [
@@ -104,7 +104,7 @@
     requestedStill = index
     paintStill()
   }
-  showStill(stills.length-1)
+  showStill(0)
   const artSequence = sequence(gallery,{count:stills.length,render:showStill})
   controls.forEach((button,i)=>button.addEventListener('click',()=>artSequence.select(i)))
 

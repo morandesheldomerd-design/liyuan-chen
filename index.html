@@ -941,7 +941,7 @@ const star=CLY.star('aa-star')
 const gridIcon='<span aria-hidden="true" class="aa-icon"><i></i><i></i><i></i><i></i></span>'
 const display=(text,width)=>`<span class="aa-display" lang="en" style="--width:${width}">${text}</span>`
 const imgButton=(key,title,size='100vw',alt=title)=>`<button type="button" class="aa-zoom" data-zoom="${key}" aria-label="放大查看${title}">${img(key, alt, size)}</button>`
-const stills=[['06_静帧_01','披甲武士'],['06_静帧_02','持杖少年'],['06_半夏','半夏']]
+const stills=[['06_半夏','半夏'],['06_静帧_01','披甲武士'],['06_静帧_02','持杖少年']]
 const designs=[['05_角色设定','角色群像','Character Ensemble Section','40vw'],['05_阿艳_全身三视图','角色资产','Character Assets','27vw'],['05_阿艳头部四视图','面部三视图','Three-view','30vw']]
 const mini=(key,position)=>`<i aria-hidden="true" style="--pos:${position}">${img(art(key),'','150px')}</i>`
 const ribbons=[[mini('05_阿艳头部四视图','0% 20%'),mini('05_阿艳头部四视图','0% 64%')],['<svg aria-hidden="true" viewBox="0 0 24 24"><circle cx="10" cy="10" r="7"/><path d="m15 15 7 7"/></svg>',join([20,48,67,81,99],x=>mini('05_角色设定',x+'% 0%'))],[star,mini('05_角色设定','0% 0%')+'<i></i><i></i>'+mini('05_阿艳头部四视图','4% 26%')]]
@@ -1001,7 +1001,7 @@ controls.forEach((button,i)=>button.setAttribute('aria-pressed',String(i===index
 images.forEach(button=>button.firstElementChild.addEventListener('load',paintStill))
 function showStill(index){requestedStill=index
 paintStill()}
-showStill(stills.length-1)
+showStill(0)
 const artSequence=sequence(gallery,{count:stills.length,render:showStill})
 controls.forEach((button,i)=>button.addEventListener('click',()=>artSequence.select(i)))
 const observe=(element,fn,threshold=0)=>{const observer=new IntersectionObserver(([entry])=>{fn(entry.isIntersecting&&entry.intersectionRatio>=threshold&&!!entry.boundingClientRect.width)},{threshold})
